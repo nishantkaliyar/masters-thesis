@@ -1,0 +1,53 @@
+# VANET + DQN Routing Research Discussion Summary
+
+The discussion focused on designing, debugging, and improving a reinforcement learning based routing framework for Vehicular Ad Hoc Networks (VANETs) using SUMO, TraCI, and Deep Q-Networks (DQN). The overall goal was to create an adaptive routing system capable of outperforming a traditional RP-IoV trust-based routing protocol under dynamic vehicular conditions.
+
+The work began with setting up the VANET simulation environment on macOS using the SUMO package installer. Python 3, XQuartz, TraCI, sumolib, PyTorch, NumPy, and pandas were installed inside a dedicated Python virtual environment to support reinforcement learning experimentation and traffic simulation.
+
+An initial routing simulation was implemented using greedy forwarding and selfish-node filtering. Early simulation outputs showed severe routing instability. Packets repeatedly bounced between nodes, forming infinite routing loops such as A → B → A, which prevented successful delivery. This revealed the absence of proper loop prevention mechanisms and insufficient routing intelligence.
+
+To address this issue, a basic loop prevention strategy was introduced using a previous-node tracker. This prevented immediate two-hop loops and improved routing stability enough for packets to eventually reach their destinations. However, larger loops such as A → B → C → A still occurred, demonstrating the need for more advanced loop prevention using a visited-node history structure.
+
+The routing framework was then upgraded with a Deep Q-Network based reinforcement learning agent. The DQN used a multi-layer perceptron architecture combined with experience replay, epsilon-greedy exploration, Bellman learning, and reward-based training. The agent dynamically selected among three routing strategies: greedy forwarding, trust-based forwarding, and an escape/random forwarding mechanism intended to help the packet escape local minima and routing traps.
+
+The Bellman equation was discussed extensively as the theoretical foundation of the DQN learning process. The routing agent used Bellman updates to estimate long-term routing utility by combining immediate forwarding rewards with future expected rewards. This enabled the system to learn adaptive forwarding behavior instead of relying on static heuristics.
+
+The state representation used by the DQN initially consisted of three parameters: distance to destination, number of neighbors, and average neighbor trust. Although functional, this representation was identified as weak because it lacked information about mobility, speed, congestion, direction, and historical routing success. Suggestions were made to extend the state space in future iterations.
+
+The reward function evolved significantly during the discussion. Initially, the reward structure only penalized hops slightly and provided a large reward upon successful delivery. This sparse reward structure caused slow and unstable learning. A stronger distance-aware reward engineering strategy was proposed in which the reward depended on how much closer the packet moved toward the destination, while loops and inefficient behavior received additional penalties. This reward shaping mechanism became one of the most important improvements in the routing framework.
+
+The simulation was gradually upgraded into a full experimental framework capable of generating continuous packet traffic, tracking delivery statistics, and measuring research-quality metrics. Packet Delivery Ratio (PDR), average delay, packet losses, TTL expirations, map exit losses, and average hop count were all integrated into the simulator. Time-To-Live limits were introduced to prevent infinite routing loops and enforce realistic packet expiration.
+
+The discussion then moved toward comparing the DQN routing framework with a traditional RP-IoV baseline. The RP-IoV protocol used deterministic trust-aware routing in which packets were always forwarded to the highest-trust neighbor closest to the destination. The RP-IoV model initially outperformed the DQN system because it behaved deterministically and did not suffer from exploration overhead. In contrast, the DQN system still relied heavily on random exploration, had limited state awareness, and lacked sufficient training convergence.
+
+It was explained that this behavior is normal in reinforcement learning research. Handcrafted heuristic protocols frequently outperform RL models during early training stages because the RL agent must first learn effective routing behavior through repeated interaction with the environment. The DQN system was identified as undertrained rather than fundamentally incorrect.
+
+Several critical weaknesses in the DQN framework were identified during analysis. These included excessive exploration, insufficient reward shaping, weak loop prevention, inaccurate next-state representation, and poor handling of sparse topology conditions. The next-state computation was especially problematic because it reused stale neighbor and trust information after forwarding decisions instead of recomputing the topology from the new node’s perspective.
+
+A major focus of the later discussion involved improving the DQN routing system so it could eventually outperform RP-IoV without using persistent learning initially. Full visited-node loop prevention was introduced to eliminate large routing cycles. The communication range was increased to reduce sparse-network disconnections. The TTL value was extended to allow packets more time to exploit carry-and-forward behavior in disconnected VANET conditions. Reward shaping strength was significantly increased so the DQN would aggressively prefer actions that reduced distance to the destination. Loop penalties and carry-forward penalties were also integrated.
+
+The routing framework was transformed into a much more adaptive system capable of:
+
+* avoiding selfish nodes,
+* escaping local minima,
+* dynamically adapting to topology changes,
+* learning forwarding preferences,
+* penalizing inefficient routes,
+* and rewarding successful packet progression.
+
+The discussion also covered persistent model optimization through PyTorch state dictionary saving. It was explained that persistent memory would allow the DQN agent to retain learned weights across multiple simulation epochs, gradually reducing exploration and increasing exploitation as epsilon converged toward a low value. However, it was recommended not to implement persistent optimization immediately. Instead, the priority should first be stabilizing the DQN itself through better reward engineering, stronger loop prevention, accurate next-state modeling, and eventually adding a target network for stable Bellman learning.
+
+Simulation results from the upgraded DQN system showed moderate but meaningful improvement. The DQN achieved successful packet delivery, adaptive routing behavior, and realistic Delay Tolerant Networking carry-and-forward dynamics. Although Packet Delivery Ratio was still below RP-IoV in some cases, the DQN was clearly demonstrating learning behavior rather than random routing. The main remaining bottlenecks were high map exit losses caused by dynamic vehicular mobility and remaining topology instability.
+
+The final upgraded DQN design incorporated:
+
+* full visited-node tracking,
+* stronger reward shaping,
+* accurate next-state recomputation,
+* aggressive distance-based routing rewards,
+* extended communication range,
+* higher TTL limits,
+* stronger loop penalties,
+* and improved exploration decay.
+
+The conversation concluded with the recognition that the project had evolved from a simple routing simulation into a legitimate reinforcement learning based VANET research framework suitable for an M.Tech dissertation. The system now demonstrates adaptive routing, Bellman-based learning, trust-aware forwarding, selfish-node avoidance, Delay Tolerant Networking behavior, and measurable network performance evaluation. The next stage of research would involve stabilizing convergence further, introducing target networks, conducting long-term training experiments, and generating comparative performance graphs between DQN routing and RP-IoV baseline protocols.

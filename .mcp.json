@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "kaggle": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-kaggle"
+      ],
+      "env": {
+        "KAGGLE_USERNAME": "prince2205d",
+        "KAGGLE_KEY": "bb4ec3876878c6de9b4c12ab7614a4c3"
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+\contentsline {chapter}{Abstract}{III}{figure.caption.1}%
+\contentsline {chapter}{Table of Contents}{IV}{section*.2}%
+\contentsline {chapter}{List of Figures}{VII}{section*.3}%
+\contentsline {chapter}{List of Tables}{IX}{section*.4}%
+\contentsline {chapter}{List of Acronyms/Abbreviations}{XI}{section*.4}%
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Overview}{2}{section.1.1}%
+\contentsline {subsection}{\numberline {1.1.1}From VANET to the Internet of Vehicles}{2}{subsection.1.1.1}%
+\contentsline {subsection}{\numberline {1.1.2}Cooperative multi-hop forwarding}{2}{subsection.1.1.2}%
+\contentsline {subsection}{\numberline {1.1.3}Distinctive Challenges of Routing in the IoV}{4}{subsection.1.1.3}%
+\contentsline {section}{\numberline {1.2}The Problem of Selfish Nodes}{5}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Reinforcement Learning as an Adaptive Alternative}{6}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Research Gaps}{8}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Motivation}{9}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Problem Statement}{9}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Objectives}{10}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Contributions of the Thesis}{10}{section.1.8}%
+\contentsline {section}{\numberline {1.9}Scope and Assumptions of the Study}{11}{section.1.9}%
+\contentsline {section}{\numberline {1.10}Organization of the Thesis}{12}{section.1.10}%
+\contentsline {chapter}{\numberline {2}Literature Review}{13}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Routing in Vehicular Networks}{13}{section.2.1}%
+\contentsline {section}{\numberline {2.2}The Selfish-Node Problem and Early Detection}{15}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Reputation-and-Penalty Trust Schemes}{16}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Credit-Based and Game-Theoretic Incentives}{16}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Social and Blockchain-Based Trust}{17}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Machine Learning for Vehicular Networks}{18}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Comparative Summary of the Surveyed Approaches}{20}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Synthesis and Problem Formulation}{20}{section.2.8}%
+\contentsline {chapter}{\numberline {3}Proposed Methodology}{23}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Methodological Overview}{23}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Simulation Environment}{25}{section.3.2}%
+\contentsline {section}{\numberline {3.3}System and Mobility Model}{26}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Network and Trip Generation}{27}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Selfish-Node Model}{27}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Packet Model}{28}{subsection.3.3.3}%
+\contentsline {section}{\numberline {3.4}Performance Metrics}{28}{section.3.4}%
+\contentsline {paragraph}{Packet Delivery Ratio (PDR).}{28}{section.3.4}%
+\contentsline {paragraph}{Average Delivery Delay.}{29}{equation.3.4.1}%
+\contentsline {paragraph}{Selfish-Drop Count.}{29}{equation.3.4.2}%
+\contentsline {paragraph}{Average Hop Count.}{29}{equation.3.4.2}%
+\contentsline {section}{\numberline {3.5}Markov Decision Process Formulation}{29}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}State Space}{30}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Action Space}{30}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Reward Function}{31}{subsection.3.5.3}%
+\contentsline {subsection}{\numberline {3.5.4}A Worked Decision Step}{32}{subsection.3.5.4}%
+\contentsline {subsection}{\numberline {3.5.5}Computational Complexity}{32}{subsection.3.5.5}%
+\contentsline {section}{\numberline {3.6}Proposed Deep Q-Network Agent}{33}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Network Architecture}{33}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Learning Algorithm}{33}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}Persistent Memory across Runs}{35}{subsection.3.6.3}%
+\contentsline {section}{\numberline {3.7}Baseline Protocols}{35}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Greedy (Zero-Trust Control)}{35}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}RP-IoV (Reputation-and-Penalty)}{36}{subsection.3.7.2}%
+\contentsline {subsection}{\numberline {3.7.3}RBI (Coalition Game-Theoretic Incentive)}{37}{subsection.3.7.3}%
+\contentsline {subsection}{\numberline {3.7.4}FCIM (Virtual-Credit Economy)}{37}{subsection.3.7.4}%
+\contentsline {subsection}{\numberline {3.7.5}BTM (Blockchain Trust Management)}{37}{subsection.3.7.5}%
+\contentsline {subsection}{\numberline {3.7.6}Note on Abstraction and Fairness}{38}{subsection.3.7.6}%
+\contentsline {chapter}{\numberline {4}Implementation and Results}{39}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Experimental Setup}{39}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Learning Hyper-parameters}{40}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Packet Delivery Ratio}{41}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Average Delivery Delay}{44}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Learning Convergence}{45}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Qualitative Analysis of Learned Behaviour}{48}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Computational Efficiency}{49}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Threats to Validity}{49}{section.4.8}%
+\contentsline {section}{\numberline {4.9}Consolidated Comparison and Discussion}{50}{section.4.9}%
+\contentsline {chapter}{\numberline {5}Conclusion and Future Work}{52}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Summary of Findings}{52}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Contributions Revisited}{53}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Limitations}{54}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Future Work}{55}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Concluding Remarks}{57}{section.5.5}%
+\contentsline {chapter}{References}{58}{chapter*.17}%

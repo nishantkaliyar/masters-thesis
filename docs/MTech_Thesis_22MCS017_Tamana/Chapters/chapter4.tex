@@ -1,0 +1,226 @@
+\chapter{Implementation and Results} \label{C4} 
+\noindent\rule{\linewidth}{2pt}
+
+
+
+The following chapter examines the YOLOv8
+ model performance and provides details of the operations in the dataset for its utilization within the model training process. Additionally, it describes the experimental setup employed in this study. Furthermore, various performance metrics have been used to assess the performance of the framework, and comparisons with cutting-edge methodologies are presented here. The arguments proposed in the results discussions determines the robustness of the proposed framework. The YOLOv8 model is trained using 8500 images.  
+ The split ratio of these images is 80:10:10, dividing them into three sets: training, testing, and validation. Taking into account four classes: apple scab, black rot, cedar apple rust. This allocation sets aside 80\% for training, 10\% for testing, and 10\% for validation.
+ The process of Data Augmentation is conducted for the above-mentioned dataset resulting in 8500 images in total. PlantVillage dataset is used to train YOLOv8, using
+ NVIDIA GTX 1080Ti (11GB) GPU and Intel(R) Core(TM)
+ i5-1035G1 CPU. 
+ 
+ 
+ \section{Hyperparameters}
+
+Hyperparameters are variables crucial for model configuration, set by the user before training initiation. While not directly learned by the model, these parameters significantly influence model performance and training efficiency. Hyperparameter tuning involves systematically exploring different combinations of these parameters to identify the ideal set that improves model performance. Through the process of choosing appropriate values for hyperparameters such as batch size or learning rate, practitioners aim enhancing the speed of training as well as accuracy, ultimately maximizing the overall efficacy of proposed model.% By selecting appropriate values for hyperparameters, such as learning rate or batch size, practitioners aim to enhance the model's accuracy and expedite training time, thereby optimizing its overall effectiveness.
+%Hyperparameters are parameters that are not taught directly by the model but must be defined by the user before training begins.
+%Using the proper values for the hyperparameters can have an impact on model performance and training speed.
+%Hyperparameter tuning is the process of finding the optimal combination of hyperparameters to maximize the model performance.
+Better outcomes can be acquired to increase model performance by modifying hyperparameters to specific datasets and tasks.
+Types of hyperparameters that are used in the YOLOv8 model:
+\begin{enumerate}
+    \item Epochs: It is a single cycle across the whole dataset attributed to training. At each epoch, the model will examine its training data, sample, generate predictions, equate the predictions with the existent labels, and compute the error or loss (loss describes how far the model prediction differs from the real labels).
+
+
+
+     
+    \item Patience: The number of epochs accustomed to assess the model improvement throughout training. If there is no improvement in model performance throughout the period, then an early stopping will be carried out. The small value of patience can cause the model to stop training too early. With the large value of patience, the model will continue to train even though there has been no increase in performance. 
+
+    \item Batch Size: It refers to an ample amount of data attributed to training which is processed simultaneously in single cycle. The small batch size can slow down convergence, while large batch size can consume memory excessively and can cause slow training.
+
+    \item Workers: This hyperparameter is used to set the number of workers to use when loading training data in parallel. Determining the appropriate number of workers can help speed up the training process by taking advantage of parallel computing capabilities.
+
+    \item Learning Rate: This hyperparameter controls how aggressively the model learns the data. At the start of training, the learning rate is usually adjusted to a high value to allow for quick exploration of the error function. Then the learning rate gradually reduced to a lower final learning rate for stable convergence.
+
+    \item Momentum: This hyperparameter functions as a moving average for the gradient computed in previous steps. It augments the current update with a portion of the prior update. This allows the optimization process to maintain a consistent direction even when the gradient fluctuates.
+\end{enumerate}
+ 
+ 
+TABLE \ref{tab:hyperparameters} presents an
+ overview of hyperparameters used in this study.
+\begin{table}[htbp]
+\centering
+\caption{ Training Hyperparameters}
+\label{tab:hyperparameters}
+\resizebox{0.4\textwidth}{!}{%
+\begin{tabular}{@{}ll@{}}
+% \toprule
+\textbf{Hyperparameter} & \textbf{Value} \\ 
+\midrule
+Epochs  & 100 \\
+Patience & 50 \\
+Batch-Size & 12\\
+Learning Rate & 0.001 \\
+Imgsz & 640\\
+Workers & 8\\
+Momentum & 0.95\\
+% \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+
+\section{Performance Evaluation}
+ An array of metrics is utilized for measuring the efficiency of the model, encompassing measures like recall, F1-score, accuracy, and precision. They are discussed in this section as follows:
+ \begin{enumerate}
+     \item 
+\textbf{Accuracy}: A model's accuracy is referred to its rate of accurate predictions to overall predictions.
+ $$\text{Accuracy} = \frac{ \ No\ of\ correct\ predictions}{Total\ no\ of\ predictions}$$
+
+
+ \item
+\textbf{Precision (P)}: It measures the proportion of true positive (TP) predictions among all positive predictions, indicating the model's ability to avoid false positives (FP).
+$$\text{Precision} = \frac{TP}{TP+FP}$$
+
+\item
+\textbf{Recall (R)}: The proportion of accurately identified diseased leaves to the overall diseased leaves is represented by recall (R)\cite{tian2019apple}. Here, False Negatives (FN) represent the cases in which the model fails to detect them.
+$$\text{Recall} = \frac{TP}{TP+FN}$$
+
+
+\item
+\textbf{F1-Score}: F1-score associates precision with recall which is for assessing the identification effectiveness related to the proposed framework. The detection effectiveness increases with a higher F1 score.
+$$\text{F1-Score} = 2*\frac{Precision*Recall}{Precision+Recall}$$ 
+
+\end{enumerate}
+
+\section{Comapartive Analysis With State of the Art Models} The below table \ref{tab:results} represents the key performance metrics and achievements of the comprehensive YOLOv8 model for the detection of plant diseases.
+
+
+
+
+
+
+\begin{table}[htbp]
+    \centering
+   
+    \caption{Performance comparison with state-of-the-art models}
+    \label{tab:results}
+    \resizebox{0.9\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+    % \begin{tabular}{lcccc}
+        % \toprule
+         Detection Model & Accuracy & F1-score & Recall & Precision \\
+        \midrule
+        R-CNN & 83.5\% & 85.2\% & 85.7\% & 86.2\% \\
+        YOLOv4 & 90.2\% & 89.34\% & 88.2\% & 89.4\% \\
+        YOLOv7 & 91.4\% & 90.2\% & 90.5\% & 89.97\% \\
+        YOLOv8 & 96.7\% & 95.7\% & 94.34\% & 93.87\%\\
+        
+        \textbf{The Proposed YOLOv8} & \textbf{99.5\%} & \textbf{98.30\%} & \textbf{97.43\%} & \textbf{99.19\%} \\
+        % \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+
+
+
+
+\section{Results}
+The working model underwent training for 100 epochs. The effectiveness related to the YOLOv8 model is illustrated through an array of graphical presentations, in Figure \ref{fig: resultsgraph1} showcasing various metrics that evaluate its performance. During the initial 300 iterations of training, significant 
+ fluctuations in the parameters are observed followed by a consistent improvement from 300th to 600th iterations. Subsequently, under 900th to 1000th iterations, the precision reached 99.19\% and remained constant, indicating a stabilization in the model’s parameters. Hence, 1000 iterations are considered to be the
+ ideal number of iterations in this study. The lower loss values observed here account for the better performance and robustness related to proposed methodology. The loss curve is observed as of a decreasing nature. In the case of mAP50(B), initially, the curve increases at a faster rate when the model learns to accurately localize objects, subsequently, it rises more steadily as the model starts fine-tuning. Similar to mAP50(B), the mAP50-95(B) curves exhibit an initial rise as the model refines its localization abilities. Ultimately, the curve stabilizes, indicating that the framework has attained its utmost potential.
+
+
+
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/resultsgraph1.jpg}
+    \caption{Visual Analysis of Model Performance}
+    \label{fig: resultsgraph1}
+\end{figure}
+
+
+
+Throughout process of training, a number of critical loss values are examined as shown in Figure \ref{fig: resultsgraph1}, each of which had a unique function in determining the models' performance. Among the components of the loss are:
+
+\begin{enumerate}
+    \item  Classification Loss: The train/cls loss analyses the error generated out of model trained using the training data. The val/cls loss assesses the efficiency related to model as well as computes loss on the data attributed to validation.
+    
+   \item Distribution Fitting Loss: This serves as specialized gauge for object detection boundaries via
+   Distribution Fitting Loss(DFL). DFL loss is calculated
+   on the training dataset and represented by train/dfl loss. The loss across the validation dataset is computed using val/dfl loss.
+   
+ \item Bounding Box and Segmentation Loss: This measure of algorithmic accuracy assesses how well the algorithm finds
+ an object’s center. ”train/box loss” assesses the model’s
+ deviation and examines errors on the data attributed to training, ”val/box
+ loss” indicates the loss calculated from the validation
+ dataset.
+
+ % \item  metrices/precision(B), metrices/precision(M),
+ % metrices/recall(B), metrices/recall(M): In the realm of machine learning, precision and recall serve as pivotal metrics for assessing the effectiveness of a model. 
+ 
+ 
+ % Precision represents the accuracy of positive predictions by indicating the proportion of retrieved instances that are genuinely relevant. 
+ 
+ 
+ % Recall emphasizes the comprehensiveness of the positive predictions by revealing the percentage of all relevant instances successfully identified by the model. In simpler terms, it measures the model's ability to capture all relevant instances within the dataset.
+ 
+ 
+ 
+ % Both precision and recall are essential for understanding different aspects of a model's performance and are often considered together to provide a comprehensive evaluation.
+
+
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ %Within the domain of machine learning, precision and recall are two crucial metrics used to evaluate a model's performance.
+%Precision: This metric reflects the proportion of retrieved instances that are truly relevant. In simpler terms, it measures the accuracy of the positive predictions made by the model.
+
+
+
+
+
+  
+ % Recall: This metric focuses on the completeness of the positive predictions. It indicates the percentage of all relevant instances that the model has successfully identified.
+\end{enumerate}
+
+
+The strong outcomes of this study attest to the stability of the Yolov8 model implemented here in this work. The strength and efficiency of proposed framework in handling complex tasks like segmentation and plant disease detection has been highlighted in results. The system demonstrates its ability to effectively balance recall and precision, as evidenced by the high F1 scores obtained for mask prediction and bounding box detection. Agriculture and plant disease management can benefit greatly model's performance to function correctly and consistently in these conditions. Below, in the given Figures \ref{fig: validatiobslabels} and \ref{fig: prediction}, results demonstrate the extraordinary performance in classifying and detecting apple leaf disease and exhibit an accuracy of 99.5\%, hence indicating the excellent capability of the model to accurately classify and detect diseased images. The remarkable results highlight the robustness of the YOLOv8 model, notably in the realm of plant leaf disease classification and detection.
+
+
+
+
+
+The effectiveness of the YOLOv8 to generate precise bounding boxes facilitates the identification and separation of sick leaves. The function of bounding boxes is to precisely determine the locations and dimensions of one object inside another object. Figure \ref{fig: validatiobslabels} shows the training batch labels to be trained using the suggested approach, whereas Figure \ref{fig: prediction} demonstrates how well the suggested methodology locates the defective portion of apple leaf images. It also took into account how environmental conditions affected apple leaf diseases at the same time. With 8500 photos in the Apple Leaf dataset, the high accuracy suggests that the strategy was successful.
+
+
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/validation labels.jpg}
+    \caption{Apple Leaf Disease Detection: Labels}
+    \label{fig: validatiobslabels}
+\end{figure}
+
+
+
+
+
+
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/prediction.jpg}
+    \caption{Apple Leaf Disease Detection: Predictive Analysis}
+    \label{fig: prediction}
+\end{figure}
+
+
+
+
+
+
+
+
+
+
+

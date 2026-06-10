@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(latexmk -pdf -interaction=nonstopmode main.tex)",
+      "Bash(latexmk -pdf -interaction=nonstopmode -g main.tex)"
+    ]
+  }
+}

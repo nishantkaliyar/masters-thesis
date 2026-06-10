@@ -1,0 +1,320 @@
+\chapter{Proposed Methodology} \label{C3}
+\noindent\rule{\linewidth}{2pt}
+\def\datasize{12}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\newcommand{\pluseq}{\mathrel{+}=}
+
+This chapter outlines the apple leaf disease detection model that follows the YOLOv8 model and contains comprehensive details about the techniques used to improve the model training, as well as an understanding of the implementation of the model. This includes a comprehensive overview of the techniques implemented to ensure the effective training and implementation of the YOLOv8 model for the task of apple leaf disease detection. Through meticulous analysis and experimentation, the aim is to provide an understanding of the model's capabilities and effectiveness in addressing the challenges of disease detection in apple trees. Initially, the data acquisition takes place, and then different preprocessing techniques are employed followed by partitioning the PlantVillage \cite{\cite{KAGGLE_DATASET}} data into the training set, testing set, and validation set. To optimize the accuracy and efficiency of the YOLOv8 algorithm during training, the images are annotated using the Roboflow platform and preprocessed using various techniques such as Normalization, Geometric Transformations, Resizing, Binarization, Auto-Adjust contrast, Auto-Orient and finally a customized YOLOv8 model is trained and tested on performance metrics. The workflow diagram of the model is represented in Figure \ref{fig: Image Workflow}. Here’s a brief discussion of the steps involved:
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/Image workflow.png}
+    \caption{Proposed Methodology}
+    \label{fig: Image Workflow}
+\end{figure}
+
+
+
+\begin{enumerate}
+     \item Data Acquisition: This is the first step where the data is collected to train the model. This data could be anything from text and images to audio and video. Data is collected through the PlantVillage dataset available online, the dataset consists of 54,309 images in total representing a huge variety of 14 various crops, apple, tomato, strawberry, corn, bell pepper, etc. This research includes disease detection of apple leaves of over 8500 images, the concentration of this study includes apple leaf disease: black rot, apple scab, apple cedar rust, and healthy leaves. The data encompasses images captured under various meteorological conditions, including rainy days, sunny days, and cloudy days, ensuring all their temporal and spatial factors, Furthermore, the dataset is characterized by shape, size, and texture. This dataset provides a robust foundation for the analysis of apple leaf diseases and detection methods.
+    Generating a high-quality dataset for apple leaf disease prediction is crucial for the success of any machine learning or deep learning model. Below are some considerations:
+    \begin{enumerate}
+    \item Disease Diversity: Make sure the dataset includes information on a broad range of diseases that are known to affect apple leaves, including both uncommon and common ones like cedar rust, scabs, black rot, and mosaic. This variety guarantees that the model acquires accurate recognition of a wide range of symptoms.
+    \item  Image Variation: To replicate real-world scenarios, take pictures in a variety of lighting, environmental, and angle configurations. To make the model robust to such changes, variations in background, resolution, and quality should also be taken into account.   
+
+   % \item Image Annotation: Annotate each image with bounding boxes or segmentation masks to indicate the location and extent of the diseased areas on the apple leaves. Accurate annotation is crucial for training a reliable model.
+
+    \item Balanced Classes: Ensuring a balanced distribution of images among various disease classes is crucial to avoid model bias towards the majority class. To balance the dataset, take into account methods such as data augmentation or gathering additional samples if certain diseases are less common.
+
+    \item Healthy Samples: Include images of healthy apple leaves as well to teach the model to difference between healthy and diseased leaves accurately. This helps prevent false positives during inference.
+
+
+    \item Data Augmentation: Techniques such as rotation, flipping, scaling, and cropping to increase the variability of the dataset. This helps the model generalize better to unseen data and improves its robustness.
+
+   \item Data Quality Control: Perform thorough quality control checks to ensure the accuracy and consistency of the dataset. Remove any mislabeled or low-quality images that may introduce noise into the training process.
+
+   \item Ethical Considerations: Ensure that the dataset collection process adheres to ethical guidelines and regulations. Obtain proper permissions and consent when collecting images from private orchards or farms.
+
+   \item Data Privacy: Protect the privacy of individuals and organizations whose orchards or farms are being photographed. Avoid including identifiable information in the images, and anonymize any metadata associated with the dataset.
+
+    \end{enumerate}
+
+By considering these factors during the generation of the apple leaf dataset, the study can create a valuable resource for training accurate and reliable disease prediction models.
+
+
+\item Data Labeling: Once data is collected, then data is labeled, this means identifying the demand of the model to be able to identify in the data. For example, here the objective is to train a model to recognize apple disease images as well as to label each image as either containing a disease or not containing a disease.
+
+\item Data Preprocessing: After data is labeled, preprocessing is done, this involves cleaning the data, formatting it consistently, and normalization. It is the conversion of raw data into a format that can be easily handled, necessary when the initial data is unprocessed or noisy. It reduces noise, enhancing data quality and reliability through various stages like image frame extraction, resizing, and labeling. Since the data is not perfect, inconsistencies and redundancies are often present in raw data and not directly applicable to start the process. This phase involves identifying and rectifying missing values, and inconsistencies within the dataset. Additionally, steps such as data cleaning, transformation, normalization, and feature engineering are carried out for effective analysis. This step is very important when the data that is collected is not initially in the required format. Pre-processing operations serve the primary objective of reducing noise, aiming to improve the quality and reliability of the dataset.
+
+In preprocessing, when dealing with image data various steps are involved. Initially, collected images may undergo enhancement to improve their visual attributes. Subsequently, variations are introduced through image rotation. A common practice involves applying a Gaussian high-pass filter with a 3x3 kernel size to enhance overall image quality, selectively amplifying significant features for increased clarity and definition\cite{singh2022exploring}. Finally, a Laplace filter is employed to further refine image quality, optimizing it for subsequent analysis. These preprocessing steps are pivotal in ensuring that image data is appropriately processed and prepared for analysis across various applications, from computer vision to machine learning. These pre-processing steps play a crucial role in preparing the image data for effective analysis and interpretation in various applications, ranging from computer vision to machine.
+
+ It is an important step in the data analysis pipeline as it ensures that the data is in a format that can be effectively interpreted by the model. Data preprocessing in image data typically involves several steps:
+     
+     
+    
+    
+    
+    \begin{enumerate}
+        \item Resizing and Normalization:
+        During the course of the research investigation, the pictures of the retina were put through a series of preprocessing procedures before being fed into the deep learning models. These preprocessing procedures consisted of scaling and normalisation, the goals of which were to standardise the photos and make the training process easier to follow.
+        
+        The apple disease pictures were initially resized as the first phase of the preprocessing. It was required to downsize the photos to a resolution that could be processed by the GPU in order to make them more manageable. Other factors contributed to this need. It is possible that the original photos differed in size and aspect ratio; but, after being resized to a constant dimension, such as 64 by 64 pixels, the images were more uniform and were able to be used with deep learning models.
+        
+        Sizing the photos helped to lessen the computational complexity of the models and ensured that all of the images had the same input form. This made it possible to conduct batch processing that was both efficient and effective throughout the training phase. The decreased size of the images helped to alleviate memory limitations and optimize the training process, which was particularly helpful when working with a restricted amount of resources.
+        
+        The pixel values needed to be normalized as the subsequent phase of preprocessing after the image is resized. Image processing jobs often make use of a method known as normalization, which aims to standardize the range of pixel values across a variety of distinct pictures. The pixel values of the images used in the research study are normalized such that they fell within a predetermined range, which was most often [-1, 1].
+        The photos are changed into having a uniform and standardised representation by normalising the pixel values. This stage is necessary in the process of training deep learning models because it contributes to the achievement of quicker convergence, greater stability, and enhanced model performance. Normalization lowers the influence of fluctuating pixel intensity levels across multiple pictures, which in turn makes the models more resistant to fluctuations in lighting and contrast. Normalisation also makes the models more accurate.
+        
+        The stages of scaling and normalisation resulted in the creation of a standardised dataset that was used for the training of deep learning models. These steps guaranteed that all images had the same size and pixel value range. This preprocessing method boosted both the models' capacity to learn and generalize from apple leaf images, as well as the efficiency with which they were trained.
+        
+        The whole process of preparing the images for deep learning was greatly aided by the preprocessing stages of resizing and normalization. These steps are essential. These processes enabled more effective and efficient training of the models by providing a consistent input format and standardizing the pixel values. They also offered a consistent format for the input data. After the photos are preprocessed, they are prepared to be input into the deep learning architecture for further analysis and feature extraction.
+      
+        \item Cropping:  Cropping involves the removal of irrelevant regions from an image to focus on the area of interest. This technique particularly involves the removal of background noise, thereby improving the focus of the model on relevant features. In essence, focus on relevant regions enhances the accuracy and efficiency of subsequent analysis tasks.
+     \end{enumerate} 
+
+  
+\item Data Augmentation: In order to overcome the problem posed by having insufficient data, the dataset has been expanded with the use of data augmentation methods. In this step, new synthetic samples are generated by performing different changes, such as scaling, rotation,  and cropping, to the original images. Data augmentation is a process that helps to enhance the variety and variability of a dataset which in turn improves the performance and generalisation of machine learning models that have been trained on this data.  During the course of the research investigation, the size of the dataset was expanded by making use of several data augmentation strategies that were obtained from the Augmentor library. In the context of ML and DL, the process of data augmentation is an essential step, particularly when working with insufficient datasets. It entails producing new training samples by applying various transformations and adjustments to the data that is already there, hence expanding the amount of data as well as its variety.
+
+The Augmentor library offered a straightforward and time-saving method for putting data augmentation strategies into practice. The researchers were able to simply apply a broad variety of different changes to the apple leaf images because they defined an augmentation pipeline and specified the operations that they wanted to use\cite{di2022method}. These procedures allowed for the generation of new and varied samples, and included rotation, scaling, flipping, and shearing, amongst others.
+
+
+The enhancement procedures resulted in the original photographs having changes and distortions put into them, which led to the generation of new samples that caught varied views, angles, and situations. This technique of augmentation produced a dataset that is more varied and representative, which enabled the deep learning models to learn from a wider variety of picture variants.
+
+The larger dataset size made possible by augmentation was an essential component in the success of the training process for accurate and resilient deep learning models. The models' capacity to generalise and work with data from the actual world was improved, thanks to the bigger and more diversified dataset that was used. The models were shown a broader variety of picture variants as a result of this exposure.
+
+In addition, the expanded dataset assisted in preventing overfitting since the models are less likely to memorize particular occurrences from a smaller dataset. This is made possible by the fact that the models had more data to draw from. The process of augmenting the models resulted in the introduction of variants, which increased the models' resistance to noise, outliers, and various imaging settings.
+
+Overall, the augmentation strategies that are performed using the Augmentor library were effective in increasing the size of the  dataset\cite{shoaib2023advanced}. This resulted in the deep learning models having access to a training set that was both more broad and diversified. This led to an improvement in the performance of the model, a greater generalization, and higher resilience when dealing with fresh pictures that had not been seen before. Table \ref{tab:aug} represents the total images before and after augmentation.
+
+\begin{table}[htbp]
+\caption{Data Augmentation}
+\label{tab:aug}
+\centering
+\captionsetup{width=0.8\textwidth}
+\begin{tabular}{|l|l|l|l|l|}
+\hline
+\textbf{Before Augmenation} & \textbf{After Augmenatation} \\
+\hline
+\textbf{4000} & \textbf{8500 }\\
+\hline
+\end{tabular}
+\end{table}
+
+
+
+%\item Color Space Conversion: The conversion of images from one color space to another (RGB to grayscale). By transmuting this in preprocessing, Color Space Conversion amplifies essential visual features while reducing computational complexity. 
+
+
+
+
+
+
+
+
+\item Testing: When the training phase is over, the model is tested on new data that it has never seen before. Finding the model's performance requires a thorough evaluation process.
+
+\item Model Training: After the preparation of the data, the model is trained. In this stage, the prepared data is fed into the model so that it can learn from it. The model finds patterns in the data through this process, and then it makes predictions based on these patterns.
+
+
+
+\item Performance Evaluation: In the performance evaluation stage, the model's effectiveness is assessed by comparing its predictions to the actual labels of the data. This critical step involves employing a range of metrics, including accuracy, precision, and recall, to evaluate the model's performance. By examining how well the model's predictions align with the ground truth labels, researchers can gain insights into its efficacy and identify areas for improvement.
+
+\end{enumerate}
+
+
+
+
+
+
+
+\section{YOLOv8 Model} 
+Following the preprocessing phase, a training dataset is employed to train the YOLOv8 model in Figure \ref{fig: ArchitectureYOLOv8}. YOLOv8 is an object detection model, it represents a significant evolution in the realm of deep learning model. The YOLO detection model simplifies object detection into a one-step process using a deep convolutional neural network. YOLOv8, its latest iteration\cite{hussain2023yolo}, emphasizes speed and performance, achieving top-tier results on various benchmarks. Unlike its predecessors, YOLOv8 employs anchor-free detection, predicting object centers directly, reducing box predictions. It enhances online training with mosaic augmentation, merging four images for varied input at each epoch. The model comprises a backbone, head, and neck, with 53 convolutional layers. The backbone utilizes CSPDarknet53 architecture for feature extraction, enhancing information flow with cross-stage partial connections. The neck incorporates SPPF and New CSP-PAN structures to improve feature representation and connectivity between the head and backbone. The head utilizes YOLOv3 architecture to process features, predicting object classes and bounding box regions through regression and classification algorithms.
+
+
+The model observes a marginally different version of the supplied photos at every epoch.
+As a result, YOLOv8 stands as a testament to the relentless pursuit of excellence in computer vision, promising unparalleled advancements in real-world applications ranging from surveillance and autonomous driving to agricultural imaging and beyond. YOLOv8 comprises a sophisticated architecture divided into three main components:
+
+
+\begin{enumerate}
+    
+  \item Backbone: Using the model as a framework, this module extracts features to find important information and patterns. The CSPDarknet53 architecture, which has 53 convolutional layers, is updated and used in this instance. To extract pertinent information from input photos, these layers are constructed. The backbone improves information flow between levels by utilizing cross-stage partial connections.
+
+
+
+
+ 
+
+ 
+
+
+ \begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/ArchitectureYOLOv8 .jpg}
+    \caption{Architecture of YOLOv8}
+    \label{fig: ArchitectureYOLOv8}
+\end{figure}
+
+
+
+  \item Neck: The neck, which connects the head and backbone, is important for improving the characteristics that are retrieved and for guaranteeing that the picture data is represented completely. Novel structures like as SPPF and New CSP-PAN are applied in the Neck of YOLOv8. 
+    
+  \item Head: The processed features are used by the Head to generate the model's output. The YOLOv3 Head architecture is used in YOLOv8. This part makes predictions about the classes and bounding box regions of items found in the input picture. The Head finds objects and classifies them using a mix of regression and classification algorithms to provide the model's output.
+
+
+
+
+\end{enumerate}
+
+\subsection{Backbone Architecture: DarkNet Network}
+Primarily designed for computer vision applications, the neural network framework known as DarkNet is created. It is widely used because of deep neural network training due to its simplicity, effectiveness, and efficiency. As shown in Figure \ref{fig: ArchitectureYOLOv8} the backbone network DarkNet is in charge of feature extraction from input images within the framework of the YOLO (You Only Look Once) object detection architecture.
+\begin{enumerate}
+    \item Architecture: DarkNet architecture consists of convolutional layers which are then followed by max-pooling layers. A residual connection or skip connection is frequently included to aid in gradient flow during training. It is made up of multiple convolutional layer blocks.  For tasks involving classification or regression, the network usually concludes with fully connected layers and a global average pooling layer.
+
+
+    \item Efficiency: The high performance of DarkNet is one of its main characteristics. It is made to be as light as possible without sacrificing performance. Because of its efficiency, it can be used in real-time for tasks like object detection.
+
+
+    \item YOLO Integration: DarkNet serves as the main network for feature extraction in YOLO object detection models. The features extracted by DarkNet are then passed through additional layers responsible for predicting bounding boxes and class probabilities.
+
+    \item Feature Extraction: DarkNet extracts features from input images at multiple spatial scales. These features are essential for precise object detection as they capture both high-level and low-level semantic information.
+
+    \item Training:  DarkNet, like other neural networks, is trained using gradient-based optimization techniques like Adam or stochastic gradient descent (SGD). By iteratively changing the network's weights, the goal is to minimize a loss function, which in object detection tasks is usually a combination of localization loss and classification loss. 
+    %To minimize a loss function—typically a combination of localization loss and classification loss in the case of object detection—the network's weights are adjusted during training.
+
+
+
+
+    \item Transfer Learning: DarkNet supports transfer learning, allowing pre-trained models to be fine-tuned on specific datasets. This capability is beneficial for object detection tasks, where large annotated datasets may not always be available for training from scratch.
+
+    \item Customization: DarkNet is open-source and highly customizable, allowing researchers and developers to modify its architecture and parameters to suit their specific needs. This flexibility has contributed to its widespread adoption in the computer vision community.
+
+\end{enumerate}
+
+
+
+DarkNet is used as the feature extractor in the YOLOv8 model, which provides the framework for effectively and precisely identifying objects in images. YOLOv8 can achieve real-time performance with high detection accuracy by utilizing the features that DarkNet has extracted.
+
+
+
+\subsection{Neck Architecture}
+The "Neck" architecture in the YOLOv8 model refers to the intermediate layers that follow the backbone network (usually a feature extractor like Darknet or CSPDarknet) and precede the detection head. The purpose of this architecture is to further refine the features that are extracted by the backbone before passing them to the detection head for object detection.
+
+The Neck of YOLOv8 usually consists of convolutional layers with different feature fusion and aggregation techniques. These layers are in charge of merging characteristics from several abstraction levels and scales, which improves the model's ability to identify objects of various sizes and complexity.
+
+Specifically, YOLOv8's Neck architecture include:
+\begin{enumerate}
+    \item Feature Pyramid Network (FPN) modules: FPN modules aggregate data from various backbone network tiers to produce feature maps at various scales. This helps the model's ability to detect objects of different sizes.
+    
+    
+   \item Spatial pyramid pooling (SPP) or Spatial pyramid attention (SPA) modules: These modules pool features within each grid and divide the feature maps into grids at various spatial resolutions to capture multi-scale contextual information. As a result, the model can comprehend the spatial context of objects better.
+   
+
+
+   \item Feature fusion layers: To produce a more complete representation of the input image, these layers combine features from various scales or resolutions. Feature fusion can be achieved by methods such as element-wise addition, concatenation, or learned attention mechanisms.
+
+
+    \item Attention mechanisms: Attention mechanisms can be incorporated into the Neck architecture to highlight informative areas of the feature maps, enhancing the model's ability to attend to relevant features while suppressing noise or irrelevant information.
+    
+
+
+    \item Transition layers: These layers help to improve the information flow between the detection head and the backbone by allowing the number of channels or spatial resolution in the feature maps to be changed.
+\end{enumerate}
+
+In contrast to YOLOv5 and earlier iterations, YOLOv8 makes use of a new neck architecture known as the C2f module. This module deviates from YOLOv5's conventional path aggregation network (PAN) methodology. Below is a summary of the main ideas:
+
+C2f versus Conventional PAN:
+
+\begin{enumerate}
+    \item Path Aggregation Network, or PAN, is a method that combines feature maps at different scales from various backbone network stages. It exchanges information via top-down (deep features) and bottom-up (shallow features) pathways.
+    
+    \item C2f (Conv2 + Feature): This module concentrates on a more straightforward but efficient method. Two 3 x 3 convolutional layers (Conv2) are used, after which a sequence of Bottleneck residual connections (Feature) is employed. The objective of this structure is to effectively extract informative features from the outputs of the backbone.
+    Below Figure \ref{fig: c2f module} represents the C2f module:
+
+ 
+
+ \begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/c2f module.jpg}
+    \caption{C2f Module of YOLOv8\cite{inbook}}
+    \label{fig: c2f module}
+\end{figure}
+
+
+    
+    
+\end{enumerate}
+Combining Backbone: Usually, the outputs from the later phases of the backbone network (CSPDarknet53 in YOLOv8) are used as input to the C2f module. 
+After processing the backbone outputs, the C2f module creates a collection of feature maps at various scales.
+The YOLOv8 model's head, which is in charge of object detection tasks like bounding box prediction and class classification, receives these feature maps after that.
+ The neck architecture of YOLOv8's C2f module provides a balance between effectiveness and efficiency. It gives the head a set of feature maps that are both lightweight and informative, enabling precise object detection.
+
+
+ \subsection{Head Architecture}
+ The head architecture of YOLOv8 is an important component responsible for producing object detection predictions based on the features extracted from the input image. YOLOv8 employs a modified version of the YOLOv4 architecture, enhancing its performance and efficiency. Its characteristics are given below:
+ \begin{enumerate}
+     \item  Decoupled Design: YOLOv8 uses a decoupled head architecture in contrast to YOLOv5, which used a single head for all tasks. 
+    \item Objectness Prediction: This head uses an anchor box to represent a specific region of the image and predicts the likelihood that an object will exist there.
+    \item Classification: The class probabilities for each possible object are predicted by this head, which indicates which category (e.g., person, car) it belongs to.
+  \item Bounding Box Regression: With this head, the detected objects in the image are precisely localized by fine-tuning the original anchor boxes.
+ \end{enumerate}
+
+
+ 
+Here's a breakdown of the head architecture in YOLOv8.
+ \begin{enumerate}
+     \item Prediction Layer: YOLOv8 makes use of a prediction layer that generates object detections. This layer uses several convolutional operations to predict bounding boxes, objectness scores, and class probabilities. A set of bounding boxes corresponds to each grid cell in the feature map that is produced. YOLOv8 predicts an objectness score that indicates whether an object is present within each bounding box, class probabilities for various object categories, and four coordinates (x, y, width, and height) for each bounding box.
+
+
+
+
+
+
+     
+
+    \item Anchor Boxes: These are used by YOLOv8 to help with bounding box prediction. These anchor boxes are bounding box shapes that are predefined and have particular sizes and aspect ratios.
+    To better fit the shapes of the objects in the dataset, YOLOv8 modifies the anchor box dimensions during training. This modification enhances the model's precision in the object. 
+
+    \item Feature Fusion: YOLOv8 combines data from various scales and levels of abstraction by utilizing feature fusion techniques. With this integration, the model can record contextual information as well as fine-grained details, which are essential for precise object identification.
+    To propagate information throughout the network, feature fusion may entail concatenating feature maps from various layers or using skip connections.
+
+    \item Post-processing: YOLOv8 utilizes post-processing techniques to enhance detections and eliminate predictions with low confidence after acquiring predictions from the prediction layer.
+    The most reliable detections for each object class are kept after using non-maximum suppression (NMS), which is frequently used to suppress redundant bounding boxes.
+\end{enumerate}
+
+\section{Proposed YOLOv8 Model}
+In order to generate precise and effective object detection results, the head architecture of YOLOv8 integrates prediction layers, anchor boxes, feature fusion, and post-processing techniques. YOLOv8 achieves state-of-the-art performance in object detection tasks across various domains by utilizing these components.
+
+
+
+YOLOv8 combines a number of efficiency improvements to increase inference speed without sacrificing accuracy. These improvements could include model quantization methods, effective operations, and network architectures that are optimized.
+
+
+
+ 
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/proposed1.jpg}
+    \caption{Modified Architecture of YOLOv8}
+    \label{fig: proposed1}
+\end{figure}
+
+
+
+Figure \ref{fig: proposed1} represents the Modified architecture of the YOLOv8 model. The original YOLOv8 model consists of 255 layers, and having impressive object detection capabilities. In the context of thus study, the model is reduced to 238 layers, this reduction resulted in efficient inference time. The method of layer pruning is implemented to remove the redundant and less effective layers, hence leading to faster analysis of images. The powerful YOLOv8 continues to be a prominent player in the object detection architecture space, but it is not without notable shortcomings. The YOLOv8 architecture, has a lot of convolutional and C2f blocks, which is a design decision that inevitably increases the number of parameters and computational requirements. The greater efficiency of YOLOv5 eclipses YOLOv8, even though it is categorized as relatively lightweight.
+
+
+
+A critical issue arises with the detection head, which consumes a substantial portion of computational resources, accounting for roughly 50\% of the entire model. This inefficiency becomes particularly pronounced when detecting small objects, highlighting the urgent need for enhancements in both feature extraction within the backbone and feature fusion within the Neck network.
+
+This research work sets out to improve the structural integrity of YOLOv8 in light of these observations. By implementing several carefully designed enhancements, the aim is to achieve maximum efficiency in feature extraction and fusion while attempting to surmount the accuracy constraints that afflict small object detection.
+
+
+
+
+
+
+
+
+
+

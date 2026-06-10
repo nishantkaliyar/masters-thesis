@@ -1,0 +1,226 @@
+\chapter{Proposed Methodology} \label{C3}
+\noindent\rule{\linewidth}{2pt}
+\justifying
+
+In this chapter, the description of the environment in which the simulation runs, the formal model of the routing problem, the Deep Q-Network agent suggested for forwarding, and the five baseline protocols under consideration are provided. The discussion will follow a hierarchical pattern: first, the common ground for all six protocols with respect to physical modeling and mobility will be laid down, then packet model and performance measures will be introduced, followed by an analysis of forwarding problem modeled via Markov Decision Process; lastly, the description of the suggested agent and baselines will be provided. A major criterion for all considerations would be the consistency of comparison: all six protocols would run in exactly the same environment, using the same road network with the same vehicles, having the same selfish-node distribution, the same communication range, and the same time-to-live value.
+\section{Methodological Overview}
+The experimental method follows the pipeline shown in Figure~\ref{fig:workflow}. A static road network and a stream of vehicle trips are generated once and reused across all experiments. At run time the simulator advances the traffic one second at a time; at each step the routing layer discovers the neighbours of the vehicle currently carrying a packet, filters out selfish and already-visited nodes, constructs the routing decision, forwards the packet, and records the outcome. For the learning agent the same loop additionally constructs a state, queries the policy for an action, computes a shaped reward, and updates the network through experience replay. The loop repeats until the simulation horizon is reached, at which point the aggregate delivery, delay, and loss statistics are written out.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.78\linewidth]{fig_workflow.png}
+    \caption{The simulation and decision pipeline shared by all protocols. The shaded learning steps (state construction, action selection, reward computation, and replay) are active only for the proposed DQN agent.}
+    \label{fig:workflow}
+\end{figure}
+
+\section{Simulation Environment}
+The simulation is built on Eclipse SUMO (Simulation of Urban MObility), an open-source, microscopic, space-continuous and time-discrete road-traffic simulator that has become a standard tool for vehicular-network research~\cite{krajzewicz2012recent, lopez2018microscopic, behrisch2011sumo}. SUMO models each vehicle individually, with its own position, speed, and route, and resolves car-following and intersection dynamics at every time step, so the mobility it produces is far more realistic than the random-waypoint models still common in ad-hoc network studies.
+
+The routing logic is implemented in Python and coupled to SUMO through the Traffic Control Interface (TraCI), which exposes the running simulation to an external program and allows that program both to query the state of the simulation---the list of active vehicles, their positions, and their speeds---and to advance it step by step~\cite{wegener2008traci}. At each simulation step the routing layer calls TraCI to obtain the current vehicle positions, performs all of its neighbour discovery and forwarding decisions in Python, and then instructs SUMO to advance by one second. This architecture deliberately separates the \emph{mobility} of the vehicles, which SUMO handles faithfully, from the \emph{routing} of the packets, which the Python layer handles at the application level.
+
+A central design decision is the abstraction of the physical and link layers. Rather than simulate radio propagation, fading, interference, and medium-access contention---as a full-stack simulator such as ns-3 or OMNeT++/Veins would---the model treats two vehicles as connected if and only if the Euclidean distance between them does not exceed a fixed communication range. This is the familiar unit-disk model. The justification is twofold. First, the research question concerns the \emph{routing} logic---which neighbour to forward to under selfish conditions---and not the physical layer; isolating the routing layer makes the comparison between protocols cleaner. Second, and decisively for a learning agent, a full-stack simulation is far too slow to support the hundreds of thousands of forwarding decisions required to train a DQN; the abstracted model runs orders of magnitude faster and makes the training tractable on commodity hardware. The deep-learning components are implemented in PyTorch~\cite{paszke2019pytorch}, and the entire stack runs natively on a consumer laptop.
+
+\section{System and Mobility Model}
+The road network is a $5\times5$ Manhattan grid occupying an area of $800 \times 800$ metres, generated with SUMO's \texttt{netgenerate} utility. The grid comprises uniformly spaced horizontal and vertical streets with a $200$\,m block length and a speed limit of $13.89$\,m/s (approximately $50$\,km/h) on the through roads. Figure~\ref{fig:grid} illustrates the network, a representative distribution of cooperative and selfish vehicles, and the communication disc of a single node.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.62\linewidth]{fig_grid_network.png}
+    \caption{The $5\times5$ urban grid used in all experiments. Cooperative vehicles are shown as circles and selfish vehicles as crosses; the shaded disc marks the $150$\,m communication range of one vehicle.}
+    \label{fig:grid}
+\end{figure}
+
+Vehicles are injected into the network according to a pre-generated set of $3{,}334$ trips, one new vehicle entering on average every $1.5$ seconds over the $5{,}000$-second simulation horizon. Each vehicle follows a route through the grid determined at generation time and is removed from the simulation when it reaches the end of its route, which may be at the boundary of the map. This continuous turnover of vehicles is important: it means the network is never static, that the population of potential relays is constantly refreshed, and that a routing scheme cannot rely on a fixed topology.
+
+Two vehicles are deemed to be neighbours, and therefore able to exchange a packet directly, when the Euclidean distance between their positions does not exceed the communication range $R = 150$\,m. Formally, for vehicles $i$ and $j$ with positions $\mathbf{x}_i$ and $\mathbf{x}_j$, the neighbour relation is
+\begin{equation}
+    j \in \mathcal{N}(i) \iff \lVert \mathbf{x}_i - \mathbf{x}_j \rVert_2 \le R,\quad j \ne i,
+\end{equation}
+where $\lVert \cdot \rVert_2$ denotes the Euclidean norm and $\mathcal{N}(i)$ is the neighbour set of vehicle $i$.
+
+\subsection{Network and Trip Generation}
+The road network is produced once, ahead of any simulation, with SUMO's \texttt{netgenerate} tool configured to emit a regular grid of the dimensions given above. The tool assigns lane counts, junction types, and right-of-way rules automatically, yielding a network file that is then referenced by every experiment so that the topology is held perfectly constant across protocols. Vehicle demand is generated separately: a set of trips, each defined by an origin edge, a destination edge, and a departure time, is sampled to populate the network at the target spawn rate, and SUMO's routing utility converts these trips into concrete edge-by-edge routes.This way, apart from the randomness associated with assigning self-interested nodes and selecting packet sender-receiver pairs, each algorithm will experience the exact same world. The separation of a static, repeatable environment from routing decisions for each particular run is what makes the comparisons possible and allows the learning component to be trained on a constant mobility pattern.
+\subsection{Selfish-Node Model}
+When a vehicle first appears in the simulation it is permanently designated cooperative or selfish by an independent Bernoulli draw: it is selfish with probability $p$, the \emph{selfish ratio}, and cooperative otherwise. A cooperative vehicle relays any packet handed to it. A selfish vehicle behaves normally as a source and as a destination---it will originate its own packets and accept packets addressed to it---but it silently discards any packet it is asked to forward on behalf of another. This models the resource-conserving, economically rational form of misbehaviour described in Chapter~\ref{C2}, as distinct from active malice. The selfish ratio $p$ is the principal independent variable of the study and is swept over the values $\{0.10, 0.30, 0.50, 0.70\}$ to probe the full range from benign to severe adversity.
+
+\subsection{Packet Model}
+To isolate the routing decision from queueing and congestion effects, the model maintains a single packet in flight at any instant. When the network is idle, a new packet is created between a uniformly random source-destination pair of distinct active vehicles. The packet is then forwarded hop-by-hop. It terminates in one of four ways: it is \emph{delivered} when it reaches its destination; it suffers a \emph{time-to-live (TTL) expiry} if it has not been delivered within $T_{\mathrm{TTL}} = 30$ simulation steps of its creation; it is lost to a \emph{despawn} event if the vehicle carrying it (or its destination) leaves the simulation before delivery; and it is dropped if it is handed to a selfish relay. As soon as a packet terminates, the next packet is generated, so the simulation produces a continuous stream of independent routing trials. The bounded TTL also endows the model with a mild delay-tolerant character: a packet may be carried for several steps while the carrier waits for a suitable forwarding opportunity, in the spirit of the store-carry-forward paradigm of delay-tolerant networking~\cite{fall2003dtn}. The payload itself is abstracted away: because the study concerns routing decisions and not throughput, the packet carries no byte-level content, only the bookkeeping needed to track its source, destination, current carrier, hop count, age, and the set of nodes it has already visited.
+
+\section{Performance Metrics}
+Four metrics quantify the behaviour of a protocol.
+
+\paragraph{Packet Delivery Ratio (PDR).} The primary metric is the fraction of packets that are successfully delivered. A subtle but important choice concerns the denominator. Packets lost to despawn events---where a carrier or destination vehicle drives off the map mid-route---are artefacts of the finite simulated area rather than failures of the routing logic, and counting them against a protocol would penalise it for the geometry of the map. They are therefore excluded from the denominator, yielding a ``true'' PDR:
+\begin{equation}
+    \mathrm{PDR} = \frac{N_{\mathrm{delivered}}}{N_{\mathrm{generated}} - N_{\mathrm{despawn}}} \times 100\%,
+\end{equation}
+where $N_{\mathrm{generated}}$, $N_{\mathrm{delivered}}$, and $N_{\mathrm{despawn}}$ are the numbers of packets generated, delivered, and lost to despawn, respectively. This definition is applied identically to every protocol.
+
+\paragraph{Average Delivery Delay.} For the delivered packets, the average delay is the mean number of simulation steps (equivalently, seconds) between generation and delivery:
+\begin{equation}
+    \bar{D} = \frac{1}{N_{\mathrm{delivered}}}\sum_{k=1}^{N_{\mathrm{delivered}}} \left( t^{\mathrm{deliver}}_k - t^{\mathrm{gen}}_k \right).
+\end{equation}
+This metric must be read together with the PDR: a low delay is only desirable when the delivery ratio is high, because a protocol that fails most packets on their first hop will report a misleadingly small delay computed over the few easy deliveries that survive.
+
+\paragraph{Selfish-Drop Count.} The number of packets dropped specifically because they were handed to a selfish relay measures how effectively a protocol avoids uncooperative nodes. A scheme that pre-filters selfish nodes achieves a count of zero; one that relies on slow reputation convergence accumulates many drops.
+
+\paragraph{Average Hop Count.} For delivered packets, the mean number of forwarding hops indicates the length of the paths a protocol constructs, which is useful for interpreting the delay results.
+
+\section{Markov Decision Process Formulation}
+Hop-by-hop forwarding is modelled as a Markov Decision Process (MDP) defined by the tuple $\langle \mathcal{S}, \mathcal{A}, P, r, \gamma \rangle$, where $\mathcal{S}$ is the state space, $\mathcal{A}$ the action space, $P$ the (unknown) transition dynamics induced by vehicle mobility, $r$ the reward function, and $\gamma \in [0,1)$ the discount factor~\cite{sutton2018reinforcement, bellman1957dynamic}. A decision epoch occurs each time a packet sits at a carrier vehicle that has at least one valid forwarding candidate.
+
+\subsection{State Space}
+The state observed at the carrier is a compact three-dimensional real vector,
+\begin{equation}
+    s_t = \big[\, d_{\mathrm{dest}},\; n_{\mathrm{willing}},\; \bar{\tau} \,\big],
+\end{equation}
+whose components are:
+\begin{itemize}
+    \item $d_{\mathrm{dest}}$, the Euclidean distance from the current carrier to the destination vehicle, which tells the agent how far the packet still has to travel;
+    \item $n_{\mathrm{willing}}$, the number of \emph{willing} neighbours, that is, neighbours that are neither selfish nor already on the packet's visited list, which measures the local forwarding opportunity; and
+    \item $\bar{\tau}$, the mean reputation of those willing neighbours, which summarises the trustworthiness of the available relays.
+\end{itemize}
+This representation is deliberately minimal. It contains no global topology information, no vehicle identities, and no history beyond the visited set used to compute $n_{\mathrm{willing}}$, which keeps the network small and the learning fast while still giving the agent the three pieces of information---progress, opportunity, and trust---that intuitively govern a good forwarding decision.
+
+\subsection{Action Space}
+At each decision epoch the agent chooses one of three actions, each of which selects a next hop from the set of willing neighbours $\mathcal{W}$:
+\begin{itemize}
+    \item \textbf{Action 0 --- Greedy:} forward to the willing neighbour closest to the destination,
+    \begin{equation}
+        a_{\mathrm{greedy}} = \arg\min_{j \in \mathcal{W}} \lVert \mathbf{x}_j - \mathbf{x}_{\mathrm{dest}} \rVert_2;
+    \end{equation}
+    \item \textbf{Action 1 --- Trust:} forward to the willing neighbour of highest reputation,
+    \begin{equation}
+        a_{\mathrm{trust}} = \arg\max_{j \in \mathcal{W}} \tau_j;
+    \end{equation}
+    \item \textbf{Action 2 --- Escape:} forward to a willing neighbour chosen uniformly at random, $a_{\mathrm{escape}} \sim \mathrm{Uniform}(\mathcal{W})$.
+\end{itemize}
+The greedy action embodies the standard position-based heuristic; the trust action lets the agent favour reliable relays when trustworthiness matters more than raw progress; and the escape action is the crucial degree of freedom that the static baselines lack---it allows the agent to make a deliberately non-greedy move to break out of a local minimum or a routing loop. Restricting all three actions to the willing set means the agent never knowingly forwards to a selfish or already-visited node.
+
+\subsection{Reward Function}
+The reward is shaped to provide a dense learning signal rather than the sparse, delayed signal of delivery alone, which is known to slow reinforcement learning considerably. At each non-terminal hop the agent receives a small constant step penalty plus a term proportional to the geographic progress made toward the destination:
+\begin{equation}
+    r_t = -1 + \lambda \, \big( d^{\mathrm{cur}}_{\mathrm{dest}} - d^{\mathrm{next}}_{\mathrm{dest}} \big),
+\end{equation}
+where $d^{\mathrm{cur}}_{\mathrm{dest}}$ and $d^{\mathrm{next}}_{\mathrm{dest}}$ are the distances to the destination before and after the hop, and $\lambda = 1.5$ is the shaping coefficient. The constant $-1$ discourages aimless wandering by penalising every hop, while the progress term rewards moves that close the distance to the destination and penalises moves that increase it. Three terminal adjustments complete the reward:
+\begin{equation}
+    r_t \mathrel{+}=
+    \begin{cases}
+        +200 & \text{if the next hop is the destination (delivery)},\\
+        -30  & \text{if the next hop revisits a node on the visited list (loop)},\\
+    \end{cases}
+\end{equation}
+and, applied at the point a packet terminates without being forwarded,
+\begin{equation}
+    r_{\mathrm{terminal}} =
+    \begin{cases}
+        -100 & \text{TTL expiry},\\
+        -50  & \text{despawn (carrier or destination left the map)}.
+    \end{cases}
+\end{equation}
+The large positive bonus on delivery makes successful routing the dominant objective; the loop penalty discourages the ping-pong behaviour that plagues greedy routing; and the negative terminal rewards teach the agent to avoid letting a packet age out or stray onto a vehicle about to leave the network.
+
+\subsection{A Worked Decision Step}
+To make the formulation concrete, consider a single decision epoch. Suppose the packet sits at a carrier $200$\,m from its destination, and that after filtering out selfish and visited nodes the carrier has three willing neighbours: one at $170$\,m from the destination with reputation $1.0$, one at $150$\,m with reputation $0.9$, and one at $230$\,m with reputation $1.0$. The state presented to the agent is then $s_t = [200,\, 3,\, 0.97]$, the last component being the mean reputation $\tfrac{1.0+0.9+1.0}{3} \approx 0.97$. If the agent selects the greedy action it forwards to the neighbour at $150$\,m, earning a shaped reward of $-1 + 1.5\,(200 - 150) = +74$; the trust action would forward to one of the reputation-$1.0$ neighbours, and the escape action to a uniformly random one of the three, possibly the neighbour at $230$\,m, which would incur $-1 + 1.5\,(200 - 230) = -46$. The large negative reward of the backward move teaches the agent that escape is worthwhile only when the greedy and trust options lead into a trap; in open conditions the shaping makes greedy progress overwhelmingly attractive, while the delivery bonus of $+200$ dwarfs all per-hop rewards and anchors the value function on the ultimate goal of delivery.
+
+\subsection{Computational Complexity}
+The per-decision cost of the proposed agent is modest. Neighbour discovery scans the active vehicles to find those within range, an $\mathcal{O}(|V|)$ operation in the number of active vehicles $|V|$; filtering and the construction of the three state features are linear in the neighbour count; and a forward pass through the two-layer network of twenty-four hidden units is a fixed, small number of floating-point operations independent of network size. A replay update processes a minibatch of thirty-two transitions, each requiring one forward and one backward pass through the same tiny network, so its cost is likewise constant per step. The dominant term is therefore the $\mathcal{O}(|V|)$ neighbour scan, which the baselines share, and the learning machinery adds only a small constant overhead on top of it. This is precisely why the abstracted, application-layer environment is able to execute the hundreds of thousands of decisions needed to train the agent in minutes on a laptop, and why the trained policy is cheap enough to evaluate inside the per-step simulation loop without slowing it appreciably.
+
+\section{Proposed Deep Q-Network Agent}
+The agent learns an action-value function $Q(s,a)$ that estimates the expected cumulative discounted reward of taking action $a$ in state $s$ and following the learned policy thereafter. The optimal action-value function satisfies the Bellman optimality equation,
+\begin{equation}
+    Q^{*}(s,a) = \mathbb{E}\Big[\, r + \gamma \max_{a'} Q^{*}(s', a') \,\Big],
+    \label{eq:bellman}
+\end{equation}
+which states that the value of a state-action pair equals the immediate reward plus the discounted value of acting optimally in the successor state $s'$~\cite{watkins1992qlearning, bellman1957dynamic}. Because the state space is continuous, $Q$ cannot be stored in a table and is instead approximated by a neural network $Q(s,a;\theta)$ with weights $\theta$.
+
+\subsection{Network Architecture}
+The value function is represented by a small multi-layer perceptron, shown in Figure~\ref{fig:dqn}. The three-dimensional state vector is mapped through two fully connected hidden layers of $24$ units each, with rectified linear unit (ReLU) activations, to a three-dimensional output layer whose components are the estimated Q-values of the greedy, trust, and escape actions:
+\begin{equation}
+    \mathbb{R}^{3} \xrightarrow{\text{FC}} 24 \xrightarrow{\text{ReLU}} 24 \xrightarrow{\text{ReLU}} \mathbb{R}^{3}.
+\end{equation}
+The network is intentionally tiny---fewer than a thousand parameters in total---which reflects the low dimensionality of the state and keeps both training and inference cheap enough to run inside the per-step simulation loop without slowing it appreciably.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{fig_dqn_arch.png}
+    \caption{Architecture of the routing Deep Q-Network. The three-dimensional state is mapped through two ReLU hidden layers of twenty-four units to three output Q-values, one per action. The twenty-four-unit layers are drawn with a reduced number of nodes for clarity.}
+    \label{fig:dqn}
+\end{figure}
+
+\subsection{Learning Algorithm}
+The agent is trained with the standard DQN procedure, augmented with the two stability devices that make deep value learning practical~\cite{mnih2015human}. A \emph{replay buffer} $\mathcal{D}$, implemented as a ring buffer of capacity $2{,}000$, stores transitions $(s, a, r, s', \mathrm{done})$ as they are experienced. At each replay step a minibatch of $32$ transitions is sampled uniformly at random from $\mathcal{D}$, which decorrelates consecutive samples and stabilises the gradient estimate~\cite{schaul2016prioritized}. A separate \emph{target network} $Q(\cdot;\theta^{-})$, whose weights $\theta^{-}$ are copied from the online network every $50$ replay steps and otherwise held fixed, supplies the bootstrap target so that the regression target does not chase the parameters being optimised~\cite{vanhasselt2016deep}. For each sampled transition the temporal-difference target is
+\begin{equation}
+    y =
+    \begin{cases}
+        r & \text{if the transition is terminal},\\
+        r + \gamma \displaystyle\max_{a'} Q(s', a'; \theta^{-}) & \text{otherwise},
+    \end{cases}
+\end{equation}
+with discount factor $\gamma = 0.95$, and the online network is updated by gradient descent on the mean-squared temporal-difference error,
+\begin{equation}
+    L(\theta) = \big( y - Q(s,a;\theta) \big)^{2},
+\end{equation}
+using the Adam optimiser with learning rate $10^{-3}$~\cite{kingma2015adam}. Action selection follows an $\epsilon$-greedy policy: with probability $\epsilon$ the agent acts randomly to explore, and with probability $1-\epsilon$ it acts greedily with respect to its current Q-estimates. The exploration rate decays multiplicatively, $\epsilon \leftarrow \max(\epsilon_{\min}, \epsilon \cdot \delta)$, from an initial $\epsilon = 1.0$ toward a floor $\epsilon_{\min} = 0.01$ with decay factor $\delta = 0.999$ applied at each replay step, so that the agent explores aggressively early in training and exploits its learned policy later.
+
+\subsection{Persistent Memory across Runs}
+A distinctive feature of the training regime is the persistence of the learned weights across simulation runs. Each experiment consists of five consecutive SUMO runs; at the end of every run the network weights, target weights, optimiser state, and current $\epsilon$ are checkpointed to disk, and at the start of the next run they are restored. The agent therefore does not begin each run from scratch but continues to refine a single policy across the entire sequence. The practical effect is that $\epsilon$ decays steadily across runs rather than resetting, so the agent transitions from exploration in the first run to near-pure exploitation by the third, and the policy learned on earlier runs is carried forward. This persistent memory is what allows a value-based agent, which is initially handicapped by the cost of exploration, to overtake the deterministic baselines over the course of training. The complete procedure is given in Algorithm~\ref{alg:dqn}.
+
+\begin{algorithm}[!ht]
+\caption{DQN-based packet forwarding (per simulation run)}
+\label{alg:dqn}
+\begin{algorithmic}[1]
+\State Restore weights $\theta, \theta^{-}$, optimiser state, and $\epsilon$ from checkpoint if present
+\State Initialise carrier $\gets$ none
+\While{simulation has vehicles remaining}
+    \State Advance SUMO by one step; obtain active vehicles and positions
+    \If{carrier left the network} record despawn; store terminal transition $(s,a,-50,\mathbf{0},\text{true})$; carrier $\gets$ none \EndIf
+    \If{carrier is none and $\ge 2$ vehicles active}
+        \State Generate packet between random source and destination; carrier $\gets$ source
+    \EndIf
+    \If{carrier exists}
+        \If{destination left network} record despawn; carrier $\gets$ none; \textbf{continue} \EndIf
+        \If{packet age $> T_{\mathrm{TTL}}$} record TTL loss; store $(s,a,-100,\mathbf{0},\text{true})$; carrier $\gets$ none; \textbf{continue} \EndIf
+        \State $\mathcal{W} \gets$ neighbours of carrier that are not selfish and not visited
+        \If{$\mathcal{W} \ne \emptyset$}
+            \State Build state $s_t = [d_{\mathrm{dest}}, n_{\mathrm{willing}}, \bar{\tau}]$
+            \State Select action $a_t$ via $\epsilon$-greedy on $Q(s_t,\cdot;\theta)$
+            \State next hop $\gets$ greedy / trust / escape candidate per $a_t$
+            \State Compute shaped reward $r_t$; add delivery bonus or loop penalty as applicable
+            \State Move packet; append next hop to visited set; update metrics
+            \State Build next state $s'_t$ from the next hop's perspective
+            \State Store $(s_t, a_t, r_t, s'_t, \mathrm{done})$ in $\mathcal{D}$; \Call{Replay}{$\mathcal{D}, 32$}
+        \EndIf
+    \EndIf
+\EndWhile
+\State Checkpoint $\theta, \theta^{-}$, optimiser state, and $\epsilon$ to disk
+\end{algorithmic}
+\end{algorithm}
+
+\section{Baseline Protocols}
+Five baselines span the cooperation-enforcement paradigms surveyed in Chapter~\ref{C2}. All share the environment, communication range, TTL, and selfish model defined above; they differ only in how they choose the next hop and in whether and how they treat trust. To prevent immediate two-hop oscillation, every baseline also refuses to forward a packet straight back to the node it just came from.
+
+\subsection{Greedy (Zero-Trust Control)}
+The control baseline performs pure geographic greedy forwarding: it sends each packet to the neighbour closest to the destination, with no awareness of trust whatsoever. Selfish nodes are not avoided, so a packet handed to a selfish relay is simply dropped. This protocol establishes the worst-case reference and quantifies the damage that selfishness inflicts in the absence of any countermeasure.
+
+\subsection{RP-IoV (Reputation-and-Penalty)}
+RP-IoV computes a composite \emph{node weight} for each candidate relay and forwards to the candidate of greatest weight, having first pre-filtered nodes that cluster monitoring identifies as selfish. The weight blends four normalised attributes,
+\begin{equation}
+    \mathrm{NW}(j) = c_1\, \mathrm{conn}(j) + c_2\, \tau_j + c_3\, \mathrm{stab}(j) + c_4\, \mathrm{prox}(j),
+\end{equation}
+with coefficients $(c_1, c_2, c_3, c_4) = (0.40, 0.30, 0.20, 0.10)$. Here $\mathrm{conn}(j) = \min(|\mathcal{N}(j)|/20, 1)$ rewards well-connected relays; $\tau_j$ is the reputation, incremented by $0.05$ (capped at $1.0$) each time the node forwards successfully; $\mathrm{stab}(j) = 1/(1 + |v_{\mathrm{cur}} - v_j|)$ favours relays of similar speed, whose link to the carrier will last longer; and $\mathrm{prox}(j) = \max(0, 1 - d_j/2R)$ provides a mild pull toward the destination. By proactively excluding selfish nodes, RP-IoV avoids the slow-convergence trap, and it is the strongest of the baselines.
+
+\subsection{RBI (Coalition Game-Theoretic Incentive)}
+RBI scores each candidate by combining historical forwarding \emph{effort} with geographic \emph{fluke}:
+\begin{equation}
+    \mathrm{score}(j) = 0.5 \cdot \frac{\mathrm{fc}_j}{\sum_{k \in \mathcal{W}} \mathrm{fc}_k + 1} + 0.5 \cdot \max\!\left(0,\, 1 - \frac{d_j}{R}\right),
+\end{equation}
+where $\mathrm{fc}_j$ is the number of packets node $j$ has forwarded. Crucially, RBI does \emph{not} pre-filter selfish nodes; it relies instead on the effort term to de-prioritise them naturally, since a selfish node never forwards and so its effort stays at zero. This reliance on slow incentive convergence, rather than proactive exclusion, is the design choice that most distinguishes RBI from RP-IoV.
+
+\subsection{FCIM (Virtual-Credit Economy)}
+FCIM endows every node with an initial balance of $50$ credits. A selfish node drops a packet---paying a $10$-credit penalty---only while it remains ``rich'' (balance above $20$); once its balance falls to the threshold it is economically forced to cooperate. A node that forwards successfully earns $5$ credits. Routing within the willing set is geographic-greedy. The scheme captures the credit-economy paradigm and exhibits its signature weakness, initial-wealth latency, whereby selfish nodes drop packets freely until they spend down their starting balance.
+
+\subsection{BTM (Blockchain Trust Management)}
+BTM models a global smart-contract ledger. Every node starts with a trust score of $100$; the instant a selfish node drops a packet its score is reduced by $60$, taking it below the blacklist threshold of $50$, after which it is excluded from all future routing decisions network-wide. Cooperative forwarding restores trust by $10$ per hop, capped at $100$. Routing is geographic-greedy among the non-blacklisted neighbours. BTM responds to misbehaviour instantly and globally, but its aggressive blacklisting is precisely what produces the sparse ``routing dead zones'' discussed in the previous chapter.
+
+\subsection{Note on Abstraction and Fairness}
+Two of the baselines, BTM and FCIM, are abstractions of technologies---a cryptographic blockchain and a digital wallet---whose full implementation would introduce processing and consensus latency unrelated to routing quality. Simulating that latency would handicap these baselines for reasons that have nothing to do with the forwarding decision under study. The model therefore captures the \emph{macroscopic routing constraint} each technology imposes---global instant blacklisting for BTM, token-constrained cooperation for FCIM---without simulating the underlying cryptography. This yields a mathematically equivalent and scrupulously fair comparison of network-layer efficiency, in which every protocol is judged solely on the quality of the next-hop decisions it makes. The same principle motivates the exclusion of despawn losses from the PDR: the goal throughout is to measure routing logic, not the artefacts of a finite simulated world.

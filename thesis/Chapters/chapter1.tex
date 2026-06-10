@@ -1,0 +1,132 @@
+\chapter{Introduction} \label{C1}
+\noindent\rule{\linewidth}{2pt}
+\justifying
+
+The automobile is no longer a self-contained mechanical object. Over the last two decades it has steadily acquired sensing, computation, and radio capabilities, and in doing so has become a node in a sprawling wireless network that spans entire cities. The research community first described this network as a Vehicular Ad-hoc Network (VANET), a specialised branch of the mobile ad-hoc network in which the moving nodes are cars, buses, and trucks travelling along constrained road geometries. As cellular connectivity, cloud back-ends, and roadside infrastructure were folded into the same picture, the term broadened into the Internet of Vehicles (IoV)~\cite{gerla2014internet, yang2014overview, alheety2020comprehensive}. The shift in terminology reflects a shift in ambition: the goal is no longer merely to let two nearby cars exchange a safety beacon, but to weave every vehicle, traffic signal, and edge server into a continuously cooperating fabric that supports collision avoidance, cooperative platooning, real-time congestion management, and a long tail of infotainment services.
+
+This chapter establishes the foundation for the dissertation titled \emph{``An Adaptive Deep Reinforcement Learning Framework for Cooperative Packet Forwarding in Selfish Internet-of-Vehicles Networks.''} It introduces the IoV communication model, explains why the reliable forwarding of data depends on the voluntary cooperation of intermediate vehicles, and describes the way in which \emph{selfish} behaviour erodes that cooperation. It then argues that the static trust and incentive schemes proposed in the literature, although effective at identifying misbehaving nodes, remain brittle in dense and rapidly changing traffic, and it positions reinforcement learning as an adaptive alternative. The chapter closes by stating the research gaps, the motivation, the formal problem statement, the objectives, and the contributions of the work, followed by an outline of the remaining chapters.
+
+\section{Overview}
+
+\subsection{From VANET to the Internet of Vehicles}
+A vehicular network is built from two broad classes of communication. The first is Vehicle-to-Vehicle (V2V) communication, in which cars exchange messages directly over a short-range radio link, typically using Dedicated Short-Range Communication (DSRC) or its cellular counterpart. The second is Vehicle-to-Infrastructure (V2I) communication, in which a car talks to a fixed Roadside Unit (RSU) that may, in turn, be connected to the wider Internet. The IoV vision adds a third class, Vehicle-to-Network (V2N), that connects the vehicle to cloud and edge data centres for heavyweight analytics and storage. Figure~\ref{fig:iov_arch} sketches these three modes of communication and the way they compose into a layered architecture.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{fig_iov_architecture.png}
+    \caption{Layered communication architecture of the Internet of Vehicles, showing vehicle-to-vehicle (V2V), vehicle-to-infrastructure (V2I), and vehicle-to-network (V2N) links.}
+    \label{fig:iov_arch}
+\end{figure}
+
+What distinguishes a vehicular network from a generic wireless sensor network is the peculiar character of its mobility~\cite{liang2019toward}. Vehicles move quickly, but they do not move freely; they are confined to roads, obey lane discipline, queue at intersections, and accelerate or brake in response to the cars in front of them. The resulting topology is at once highly dynamic and partially predictable. A link between two cars may last only a few seconds before the geometry of the road tears it apart, yet the broad pattern of where cars are and where they are heading is governed by the road map. This combination of fast link churn and structured movement is precisely what makes routing in the IoV difficult: a path that is valid at one instant may be gone at the next, and the network may oscillate between dense, well-connected clusters and sparse, fragmented islands within the span of a single city block.
+
+\subsection{Cooperative multi-hop forwarding}
+Because the radio range of a single vehicle is limited---on the order of a few hundred metres at most---a message that must travel across a city cannot be delivered in a single transmission. Instead it is relayed hop-by-hop: the source hands the packet to a neighbour, that neighbour hands it to one of \emph{its} neighbours, and so on until the packet reaches its destination. This is the same store-and-forward principle that underlies the Internet, but in the IoV the routers are themselves moving and are owned by independent, self-interested parties. The entire edifice of multi-hop delivery therefore rests on a fragile social contract: each vehicle must be willing to spend its own radio time, energy, and buffer space to forward traffic that benefits somebody else.
+
+Classical position-based routing protocols such as Greedy Perimeter Stateless Routing assume that this contract is honoured~\cite{karp2000gpsr}. They forward each packet to whichever neighbour lies geographically closest to the destination, a simple and elegant rule that works beautifully when every node cooperates. Topology-based protocols inherited from the mobile ad-hoc world, including Ad-hoc On-Demand Distance Vector routing and the Optimized Link State Routing protocol, make the same implicit assumption~\cite{perkins1999aodv, clausen2003optimized, johnson1996dynamic}. The difficulty is that the assumption is frequently false. Once a meaningful fraction of the vehicles decline to forward, the elegant greedy rule begins handing packets to nodes that quietly drop them, and delivery performance collapses.
+
+\subsection{Distinctive Challenges of Routing in the IoV}
+It is worth pausing to enumerate, in one place, the features that make routing in the Internet of Vehicles harder than routing in a conventional wireless network, because these features shape every design decision in the chapters that follow.
+
+\begin{itemize}
+    \item \textbf{High and constrained mobility.} Vehicles move at tens of metres per second, so the set of neighbours visible to any node turns over rapidly. Yet the movement is not random: it is channelled by roads, lanes, and traffic signals, which makes the topology simultaneously volatile and structured~\cite{liang2019toward, alheety2020comprehensive}.
+    \item \textbf{Frequent network partitioning.} Vehicle density varies enormously between a congested junction and an empty side street, so a routing scheme must cope with dense, well-connected clusters and sparse, disconnected islands within the same run, sometimes within seconds of each other.
+    \item \textbf{Short-lived links.} Two vehicles travelling in opposite directions may be within range for only a second or two. A route that depends on such a link is obsolete almost as soon as it is computed, which is why proactive route maintenance scales poorly in this setting.
+    \item \textbf{Self-interested ownership.} Unlike the routers of the wired Internet, the relays of an IoV are owned by independent parties with no inherent incentive to forward one another's traffic, which is the root of the selfish-node problem this thesis addresses.
+    \item \textbf{Stringent latency and scale.} Many target applications, from collision warnings to congestion sensing, are latency-sensitive and must operate over thousands of vehicles, so a forwarding decision must be both fast to compute and effective at scale.
+\end{itemize}
+
+\noindent Taken together, these features rule out heavyweight route discovery and demand a forwarding rule that is local, fast, and robust to both partitioning and misbehaviour. They are the reason this work favours a lightweight, per-hop decision policy over a global routing computation, and they frame the trade-offs examined throughout the dissertation.
+
+\section{The Problem of Selfish Nodes}
+A vehicle is described as \emph{selfish} when it is participating in the network as a source as well as a destination. It is eager to send its own packets and to receive packets addressed to it.But refuses when it need to  act as a relay for the traffic of other nodes. Selfishness is not the same as malice. A malicious node aims to  damage the network whereas a selfish node is merely trying to conserve its own scarce resources~\cite{marti2000mitigating, buchegger2002performance}. Forwarding a packet costs energy, occupies the radio channel, consumes buffer memory, and exposes the forwarder to a marginal privacy risk. From the narrow perspective of an individual owner, declining to forward is the rational choice. From the perspective of the network as a whole, widespread selfishness is catastrophic, because it converts a cooperative routing substrate into a sea of dead ends. Figure~\ref{fig:selfish_nodes} contrasts a selfish node, which silently discards the packets it is asked to relay, with a cooperative node that forwards them onward toward the destination.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{sncn.png}
+    \caption{Selfish versus cooperative behaviour in an Internet-of-Vehicles network. A selfish node accepts packets addressed to it but silently drops any packet it is asked to relay (marked $\times$), whereas a cooperative node forwards relayed packets onward toward their destination.}
+    \label{fig:selfish_nodes}
+\end{figure}
+
+Damage is a strong function of the selfish-node density. When only a tenth of the vehicles are selfish, a packet typically has a sufficient number of cooperative neighbours to route around the uncooperative ones, and the network degrades gracefully. As the selfish fraction climbs toward a half or more, the cooperative nodes shrink into isolated pockets, multi-hop paths thread through ever-narrower corridors, and the probability that a packet finds an unbroken chain of willing relays falls steeply. The symptom visible to the application layer is a rapidly declining Packet Delivery Ratio (PDR)---the fraction of generated packets that actually arrive---accompanied by a deceptively low average delay; the delay is low only because the surviving packets are the lucky few that reached their destination in a hop or two, while the majority die silently on the first uncooperative hop.
+
+The networking community has responded to this problem with two broad families of countermeasure. Reputation and trust systems observe the forwarding behaviour of each neighbour, build up a numerical estimate of its trustworthiness, and steer traffic away from nodes that have been caught dropping packets~\cite{michiardi2002core, zhang2011survey}. Incentive systems take the opposite tack: rather than punishing defection, they reward cooperation, either with virtual credits that can later be spent to send one's own traffic~\cite{zhong2003sprite, buttyan2003stimulating} or, in more recent designs, with entries on a tamper-proof blockchain ledger~\cite{kudva2021scalable, lu2018bars}. Both families
+All share a common weakness, which is the starting point of this dissertation:
+fundamentally static. They calculate a trust score or credit balance and put it into the equation.
+It into a fixed routing rule, typically a greedy geographic rule, for the subset
+A number of nodes that are considered to be trusted. The management of the Trust determines who can be forwarded,
+However, the route selection, or routing decision, for where to send the packet is still a hand coded
+heuristic that is unable to adapt to the routing traps—local minima, three-hop loops,
+Inevitably created dead zones (sparse).
+\section{Reinforcement Learning as an Adaptive Alternative}
+Reinforcement learning (RL) offers a principled way to replace a hand-coded routing heuristic with a policy that improves itself through experience~\cite{sutton2018reinforcement}. In the RL formulation an \emph{agent} interacts with an \emph{environment} over a sequence of discrete time steps. At each step the agent observes the current \emph{state}, selects an \emph{action}, and receives a scalar \emph{reward} together with the next state. The agent's objective is to learn a \emph{policy}---a mapping from states to actions---that maximises the cumulative discounted reward it expects to receive over time. Figure~\ref{fig:rl_loop} depicts this perception-action-reward cycle for the routing problem studied here, where the agent is the forwarding policy and the environment is the moving vehicular network simulated in SUMO.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{fig_rl_loop.png}
+    \caption{The reinforcement-learning interaction loop instantiated for packet routing: the agent observes a state at the current carrier, chooses a forwarding action, and receives a shaped reward and the next state from the simulated environment.}
+    \label{fig:rl_loop}
+\end{figure}
+
+The theoretical scaffolding for this is the Markov Decision Process (MDP) and the Bellman optimality equation, which expresses the value of a state-action pair as the immediate reward plus the discounted value of the best action available in the successor state~\cite{bellman1957dynamic, watkins1992qlearning}. Tabular Q-learning solves this equation by storing a value for every state-action pair, but routing in a continuous, high-dimensional state space makes a table impractical. The Deep Q-Network (DQN) resolves this by approximating the value function with a neural network, and it was the first method to learn control policies of human-level quality directly from high-dimensional input~\cite{mnih2015human, mnih2013playing}. Two engineering devices make the DQN stable in practice: an \emph{experience replay} buffer that breaks the temporal correlation between consecutive training samples~\cite{schaul2016prioritized}, and a periodically synchronised \emph{target network} that prevents the learning target from chasing a moving estimate~\cite{vanhasselt2016deep}. The same ideas have begun to migrate into vehicular networking, where learning-based methods are now used for resource allocation, computation offloading, and---most relevant to this work---routing and forwarding decisions~\cite{liang2019toward, ye2019deep, mammeri2019reinforcement, boyan1994packet}.
+
+The appeal of an RL router for the selfish-node problem is that it does not commit to a single forwarding rule. A trained agent can learn that the greedy choice is usually best, but that when it senses a cluster of uncooperative neighbours or detects that it is circling back through nodes it has already visited, it should temporarily abandon greedy progress and take an escape action, sacrificing immediate distance in exchange for breaking out of a trap. It is exactly this capacity to switch strategy according to the observed state---something a static heuristic cannot do---that motivates the present study.
+
+\section{Research Gaps}
+An analysis of the literature on node cooperation behavioural enforcement and routing in vehicular networks reveals several gaps that this dissertation sets out to address.
+
+\begin{enumerate}
+    \item \textbf{Static routing under dynamic adversity.} The dominant trust and incentive schemes---reputation-and-penalty methods, credit economies, and blockchain ledgers---are good at \emph{identifying} selfish nodes but pair that identification with a fixed greedy forwarding rule. They lack a mechanism to adapt the forwarding strategy itself when the trusted subgraph becomes sparse or develops routing loops, so they remain vulnerable to the topological traps created by urban road geometry.
+
+    \item \textbf{Degradation at high selfish densities.} Much of the published evaluation is conducted at modest selfish ratios. The behaviour of trust-based protocols when half or more of the network refuses to cooperate is comparatively under-explored, even though it is precisely this regime that stresses a routing scheme most severely.
+
+    \item \textbf{Limited use of adaptive learning for cooperation.} While reinforcement learning has been applied to resource allocation and offloading in vehicular networks, its use as the core decision engine for hop-by-hop forwarding under \emph{selfish} conditions, benchmarked head-to-head against established trust and incentive baselines, has received far less attention.
+
+    \item \textbf{Reproducibility and tooling overhead.} High-fidelity network simulators that model the physical and link layers in detail impose a heavy computational cost that makes the large volume of repeated interaction required to train a learning agent impractical. There is a need for a lightweight, application-layer evaluation environment that isolates the routing logic while preserving realistic mobility.
+
+    \item \textbf{Honest accounting of delivery.} Packets are sometimes lost for reasons that have nothing to do with routing quality---for instance, when the vehicle carrying a packet drives off the edge of the simulated map. Conflating these topological artefacts with genuine routing failures distorts the comparison between protocols and obscures the true contribution of the routing logic.
+\end{enumerate}
+
+\section{Motivation}
+The motivation for this work is both practical and methodological. On the practical side, cooperative forwarding is the load-bearing assumption of nearly every IoV application that depends on multi-hop delivery, from distributed congestion sensing to the relaying of hazard warnings beyond line of sight. If that assumption fails in the presence of self-interested drivers, the services built on top of it fail with it. A routing mechanism that continues to deliver a useful fraction of traffic even when a majority of vehicles are uncooperative would substantially harden these services against a realistic and economically rational form of misbehaviour.
+
+On the methodological side, the selfish-node problem is an unusually clean testbed for adaptive decision-making. The environment is genuinely sequential, partially observable, and adversarial; the reward---did the packet arrive, and did this hop bring it closer---is well defined; and there exists a rich set of strong, well-understood heuristic baselines against which a learning agent can be measured. This makes it an ideal setting in which to ask a concrete question: can a modest reinforcement-learning agent, trained on nothing more than distance, neighbour count, and average neighbour trust, learn a forwarding policy that beats decades of carefully engineered trust and incentive heuristics? The desire to answer that question rigorously, rather than to assert it, is what drives the experimental design of this thesis.
+
+\section{Problem Statement}
+The problem addressed in this dissertation can be stated as follows. Consider an urban IoV deployment modelled as a time-varying graph whose vertices are vehicles and whose edges connect pairs of vehicles within mutual communication range. A fraction $p$ of the vehicles are selfish: they will originate and receive their own packets but will silently drop any packet they are asked to relay. Packets are generated between random source-destination pairs and must be delivered within a bounded time-to-live by forwarding them hop-by-hop through cooperative intermediate vehicles. The objective is to design a forwarding policy that maximises the packet delivery ratio while keeping end-to-end delay bounded, and that remains effective as the selfish fraction $p$ grows from a benign $10\%$ to a severe $70\%$. The central hypothesis is that a deep reinforcement learning agent equipped with selfish-node filtering, loop avoidance, and distance-shaped rewards can outperform the leading static trust and incentive mechanisms across this entire range of adversity.
+
+\section{Objectives}
+The specific objectives of the research are the following.
+
+\begin{enumerate}
+    \item To design and implement a lightweight, application-layer IoV routing simulator built on the SUMO traffic simulator and the TraCI control interface, capable of supporting the repeated interaction required to train a reinforcement-learning agent on commodity hardware.
+    \item To formulate hop-by-hop packet forwarding under selfish conditions as a Markov Decision Process, with a compact state representation, a small discrete action set, and a reward function shaped to encourage steady progress toward the destination.
+    \item To develop a Deep Q-Network routing agent that learns this forwarding policy, incorporating experience replay, a target network, an $\epsilon$-greedy exploration schedule, selfish-node filtering, and loop avoidance through a visited-node history.
+    \item To implement five representative baseline protocols---a zero-trust greedy control, a reputation-and-penalty scheme (RP-IoV), a coalition game-theoretic incentive (RBI), a virtual-credit economy (FCIM), and a blockchain trust-management scheme (BTM)---so that the proposed agent can be compared against the principal paradigms of cooperation enforcement.
+    \item To evaluate all six protocols under selfish-node densities of $10\%$, $30\%$, $50\%$, and $70\%$ using packet delivery ratio, average delivery delay, and learning-convergence behaviour as metrics, and to analyse the results in a way that separates genuine routing performance from topological artefacts.
+\end{enumerate}
+
+\section{Contributions of the Thesis}
+The principal contributions of this work are summarised below.
+
+\begin{itemize}
+    \item A reproducible, Python-native IoV routing testbed that couples SUMO mobility with a TraCI-driven routing layer and a deliberately abstracted physical model, enabling thousands of forwarding decisions per simulation run at low computational cost.
+    \item A DQN-based forwarding agent that selects among greedy, trust-based, and escape actions, and that demonstrably learns to escape routing loops and selfish clusters rather than blindly pursuing geographic progress.
+    \item A unified, like-for-like comparison of five distinct cooperation-enforcement paradigms against the proposed agent under identical mobility, density, and packet-generation conditions, something rarely found in the literature where each scheme is typically evaluated in isolation.
+    \item Empirical evidence that the proposed agent delivers the highest packet delivery ratio at every selfish density tested, and that its end-to-end delay remains stable even as the baselines' delay figures collapse into the artefact of fast first-hop failure.
+    \item A measurement methodology that excludes uncontrollable map-boundary losses from the delivery-ratio denominator, yielding a ``true'' PDR that reflects routing quality rather than the geometry of the simulated map.
+\end{itemize}
+
+\section{Scope and Assumptions of the Study}
+This study is a controlled simulation experiment rather than a field trial or a full-stack network evaluation, and its scope rests on three modelling assumptions that hold throughout the dissertation. Connectivity is represented only at the routing level: any two vehicles lying within a fixed communication range are taken to be able to exchange a packet, while radio propagation, fading, and medium-access contention are omitted, so that the comparison reflects forwarding behaviour rather than physical-layer effects. The network is also assumed to carry a single packet at any one time, which removes queueing and congestion and allows each forwarding decision to be judged on its own merits. Selfishness, finally, is treated as static and independent: a vehicle's cooperative or selfish nature is fixed when it enters the network, and it neither adapts to avoid detection nor colludes with other vehicles. These are deliberate simplifications. They keep the learning problem tractable and ensure that every protocol is evaluated under identical conditions, but they also bound the generality of the findings, and the effect of relaxing each assumption is discussed in Chapter~\ref{C5}. The objective here is correspondingly narrow but well defined: to determine, reproducibly, whether a learned forwarding policy can outperform static enforcement heuristics, leaving the construction of a deployable system to later work.
+
+\section{Organization of the Thesis}
+The remainder of this dissertation is organised into four further chapters.
+
+\noindent\textbf{Chapter~\ref{C2}: Literature Review} surveys the body of work on cooperation enforcement and routing in vehicular networks. It traces the development of reputation-and-penalty schemes, game-theoretic and credit-based incentives, social and blockchain-based trust mechanisms, and the recent turn toward machine learning, and it uses this survey to build the argument for a learning-based forwarding policy.
+
+\noindent\textbf{Chapter~\ref{C3}: Proposed Methodology} describes the simulation environment, the system and mobility model, and the formal Markov Decision Process formulation of the routing problem. It details the architecture of the proposed DQN agent, the reward-shaping strategy, and the precise mechanics of each of the five baseline protocols against which it is compared.
+
+\noindent\textbf{Chapter~\ref{C4}: Implementation and Results} presents the experimental setup and hyper-parameters, defines the evaluation metrics, and reports the packet delivery ratio, delay, and convergence results across all selfish densities. The chapter analyses these results, explaining both the superiority of the proposed agent and the characteristic failure modes of each baseline.
+
+\noindent\textbf{Chapter~\ref{C5}: Conclusion and Future Work} summarises the findings and contributions, reflects candidly on the limitations imposed by the abstractions adopted in the study, and sets out a programme of future research, including richer state representations, larger and more realistic road networks, and the modelling of more sophisticated adversarial behaviour.

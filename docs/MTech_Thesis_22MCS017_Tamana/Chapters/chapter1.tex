@@ -1,0 +1,328 @@
+\chapter{Introduction} \label{C1} 
+\noindent\rule{\linewidth}{2pt}
+\justifying
+
+
+This chapter outlines the foundation to the subject “Apple Leaf Disease Prediction Using Modified YOLOv8 Algorithm”. With the development in the domains of machine learning as well as deep learning techniques recently, the intersection between agriculture and technology has undergone a remarkable transformation\cite{mathew2022leaf}. These computational techniques have emerged as effective tools for disease identification as well as management of plant leaves. Of the many applications, the detection and diagnosis of diseases impacting crops, such as apple leaf disease- stand out as crucial areas where ML and DL show enormous potential.
+Interestingly, over 80\% of the world's apple production comes from Himachal Pradesh and Kashmir combined in India. However, a persistent problem that causes significant financial losses for apple orchard farmers is the high incidence of various diseases. These farmers face serious risks from apple leaf diseases, including mosaic, scabs, black rot, and cedar rust. Between 2013 and 2018, over 70\% of the apple crop was affected by infections, which resulted in a substantial decline in the quantity as well as quality of fruit produced. In 2020, scab diseases caused by different sources destroyed more than thirty percent of the apple crop. Therefore, an effective and reliable disease detection mechanism is required to precisely identify the regions of interest which are diseased parts of apple fruit leaves. The model can come up with crucial particulars for making time-effective detection of the diseased leaves that can help to prevent the loss of agricultural machinery in apple orchards.
+Agricultural specialists use visual inspection in traditional methods of diagnosing plant leaf diseases. Engaging in this is tedious, demands a considerable amount of time, and error-prone process that costs a lot of money. Therefore, an effective and reliable disease detection mechanism is required to precisely identify the regions of interest which are diseased parts of apple fruit leaves.
+Under this framework, numerous machine learning and deep learning methods which include image processing have been researched and implemented over time to detect and identify various plant diseases.
+Deep Learning approaches, in particular, have shown considerable potential for aiding in the categorization and detection of agricultural diseases. Even when working with large, complicated datasets, deep learning techniques may automatically identify characteristics from the data and achieve excellent accuracy rates.
+
+
+\section{Overview}
+\subsection{Deep Learning} 
+This research work is motivated by its own perks. It provides aid in various situations that can not only save people from being spammed but also save lives in various scenarios. The power of people can be easily realised in this contemporary era through the democratic government. This research empowered with the public support can help making drastic changes. These changes can be as follows.
+Deep learning is a powerful subfield within Artificial intelligence and Machine learning. It distinguishes itself by employing multi-layered neural networks. Unlike traditional machine learning algorithms, these models consist of interconnected layers of processing units, often referred to as nodes or neurons. These networks progressively analyze input data through these layers, with each layer extracting increasingly intricate features from the raw information.
+Deep learning is growing in diverse areas like computer vision, natural language processing (NLP), speech recognition, and image processing. Its ability to learn automatically from vast datasets without explicit programming makes it a valuable tool for tackling complex problems and achieving cutting-edge performance in numerous tasks. The below Figure \ref{fig:MLDL} describes the difference between machine learning and deep learning. Key concepts of deep learning include:
+
+
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/MLDL .jpg}
+    \caption{ The distinction between Machine Learning and Deep Learning\cite{article}}
+    \label{fig:MLDL}
+\end{figure}
+
+
+
+\begin{itemize}
+
+\item \textbf{Neural Networks}: Similar to the structure of the brain, consists of interconnected neurons organized into layers. They process input data and adjust connection strengths during training to learn patterns and generate output. Various types, including feedforward, recurrent, and convolutional networks, cater to tasks like pattern recognition and image processing, used in computer vision, and robotics, they excel at learning from data to make predictions. However, training requires careful parameter tuning and abundant labeled data. Despite challenges like overfitting, neural networks remain indispensable for solving diverse real-world problems.% Artificial neural networks (ANN), consisting of linked nodes called neurons arranged in layers, are the fundamental building blocks of deep learning. These networks can learn complex patterns and representations from data by having multiple hidden layers between the input and output layers.
+
+\item \textbf {Deep Learning Architectures}: Deep learning architectures are characterized by their depth, featuring multiple layers of interconnected neurons that enable the hierarchical extraction of complex features from raw data. These architectures include feedforward neural networks, which process data unidirectionally through layers, recurrent neural networks (RNNs) that retain information from previous inputs for sequential data processing, and convolutional neural networks (CNNs) specialized for grid-like data like images. Additionally, generative adversarial networks (GANs) engage in competitive learning to generate realistic data samples, while attention mechanisms in transformer architectures enhance model focus on relevant input parts. These diverse architectures drive advancements in computer vision, NLP, and autonomous systems, enabling deep learning to solve complex real-world problems efficiently.
+
+
+%A variety of deep learning architectures,  each appropriate for a specific set of tasks and data, have been developed. Recurrent neural networks (RNNs) are used for sequential data processing, Convolutional neural networks (CNNs) are used for image analysis, and Generative Adversarial Networks (GANs) for creating new data samples are some examples of common architectures.
+
+
+\item \textbf {Training Procedure}: In the training procedure, deep learning models are trained using a multitude of datasets through a technique known as backpropagation. This process involves iteratively adjusting the parameters associated with the model, including weights as well as biases, to reduce disparity between predicted outputs and actual targets, guided by a loss function. Given the substantial number of parameters involved, which can reach millions or billions, significant computational resources are required for this training process. It's a computationally intensive endeavor aimed at refining the model's performance over numerous iterations. 
+
+
+
+\item \textbf {Transfer Learning}: It is a method in machine learning that involves reusing understanding obtained from resolving one issue to address another that is connected but unrelated. Rather than starting from scratch, transfer learning begins with a model which is pre-trained, particularly trained on a huge dataset for a general task. This model's learned representations are then adjusted on a smaller dataset specific according to the new task, allowing it to adapt its knowledge to the intricacies of the target problem. By leveraging existing knowledge, transfer learning can expedite the learning process, reduce the need for extensive labeled data, and improve the model's performance. This approach is especially beneficial when data is limited or costly to acquire, and when pre-trained models offer valuable insights into related tasks.
+\end{itemize}
+
+
+
+
+\subsection{Applications of Deep Learning Approaches}
+Deep Learning has a range of applications across a multitude of domains. These domains include healthcare, agriculture, audio processing, speech recognition, computer vision, and NLP speech processing. The below Figure \ref{fig:Deep-learning-applications} represents the applications of deep learning
+
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/Deep-learning-applications.jpg}
+    \caption{ Deep Learning Applications\cite{article1}}
+    \label{fig:Deep-learning-applications}
+\end{figure}
+
+
+ 
+
+\begin{itemize}
+    \item  \textbf {Computer Vision}: It is a crucial domain within AI, aiming to equip machines with the ability to understand visual data collected from the real world. Its primary goal is to replicate and sometimes surpass human visual capabilities by analyzing digital images or videos. 
+    Object detection focuses on accurately identifying and categorizing objects within images or video frames, while image segmentation involves partitioning images into distinct regions based on various characteristics. Additionally, computer vision includes tasks like image recognition and motion analysis in videos. Its applications are widespread across industries such as medical imaging, surveillance, augmented reality, and robotics, significantly enhancing the ability of artificial systems to perceive and comprehend the visual world. %Computer vision is a branch of artificial intelligence focused on enabling machines to interpret and comprehend visual data from the real world. Its primary aim is to replicate and, in some cases, surpass human vision capabilities using digital images or videos as input. It involves the development of algorithms and techniques to extract meaningful insights from visual data, including tasks such as object detection, image segmentation, image classification, and video analysis. Object detection entails locating and categorizing objects within images or video frames, while image segmentation involves partitioning images into distinct regions based on various criteria. Additionally, computer vision extends to tasks like image recognition and motion analysis in videos. This field finds applications across diverse industries, including autonomous vehicles, medical imaging, surveillance, augmented reality, and robotics, playing a vital role in enhancing the capabilities of artificial systems to perceive and understand the visual world.	
+    %Computer Vision: Computer vision is a technology that machines use to automatically recognize images and describe them accurately and efficiently. Deep learning has revolutionized computer vision tasks such as image classification, object detection, segmentation, and facial recognition. Applications include autonomous vehicles, medical image analysis, surveillance, and augmented reality.
+    \item \textbf {Speech Recognition}: Speech recognition systems rely on deep learning algorithms to facilitate various functionalities such as converting spoken language into text, enabling voice-controlled assistants, and supporting applications in customer service and accessibility tools.
+     
+    \item \textbf {Natural Language Processing (NLP)}: Empowering language processing tasks including translation of language, text generation, sentiment analysis, and the creation of chatbots. These advancements drive the development of virtual assistants and language translation services, redefining the way it interact with technology and access information.
+
+
+    \item \textbf {Healthcare}: In healthcare, deep learning finds application in various critical areas. Within medical imaging, it assists in diagnosing diseases from scans, predicting patient outcomes, and even contributing to drug discovery efforts. Additionally, deep learning algorithms analyze electronic health records to offer personalized treatment recommendations, thereby enhancing patient care and medical decision-making processes.
+
+    \item \textbf {Agriculture}: Deep learning in agriculture enables precise crop monitoring, pest detection, and yield prediction, optimizing resource allocation and improving crop management practices for enhanced productivity and sustainability.
+
+    \item \textbf	{Robotics}: Deep learning methods are harnessed for functions such as object identification, motion mapping, and manipulation, bolstering capabilities across industrial automation, healthcare robotics, and domestic robot applications.
+
+
+    
+\end{itemize}
+
+
+
+
+\subsection{Classification of Deep Learning Approaches}
+
+Deep learning is categorized into three main categories namely, supervised, unsupervised, and semi-supervised (hybrid). Below given Figure \ref {fig:Classification-of-deep-learning-techniques} describes the classification of deep learning approaches.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/Classification-of-deep-learning-techniques.png}
+    \caption{ Classification Of Deep Learning Approaches\cite{article2}}
+    \label{fig:Classification-of-deep-learning-techniques}
+\end{figure}
+
+
+
+
+\begin{itemize}
+    \item \textbf{Supervised deep learning}: Supervised deep learning trains neural networks using labeled data to predict or classify new data accurately. It involves data collection, preprocessing, selecting an appropriate architecture, training the model, tuning hyperparameters, evaluating a validation set, and testing on unseen data. %Applications span image recognition, natural language processing, and speech recognition, enabling tasks like classification and regression
+    Supervised deep learning encompasses a variety of neural network architectures, each tailored to specific types of data and tasks. Feedforward Neural Networks process data sequentially and are commonly used for tasks like classification and regression. Convolutional Neural Networks are good at extracting hierarchical features from grid-like data. Recurrent Neural Networks, consisting of variants like Long Short-Term Memory Networks and Gated Recurrent Units, are developed for sequential data processing, handling tasks like language modeling, and speech recognition. Transformer models, relying on self-attention mechanisms, have significantly advanced natural language processing tasks by effectively capturing long-range dependencies. Each architecture addresses specific challenges and applications, providing a diverse range of tools for supervised learning tasks.
+    
+    
+    
+  
+
+    \item \textbf{Unsupervised deep learning}: In this approach, the model learns patterns from unlabeled data without any explicit supervision. There are no predefined output labels given during the training process, unsupervised learning finds hidden patterns or representations within the data. The framework aims to discover the fundamental structure related to data, such as clusters or relationships, without being provided with explicit labels or guidance on what to look for. Unsupervised learning involves techniques such as Clustering, Generative Modelling, Dimensionality Reduction, and Hierarchical Networks. 
+
+    \item \textbf{Semi-Supervised Deep Learning}: In this, training of the model is done using a blend of labeled with unlabeled data, positioning it between supervised and unsupervised learning paradigms. Semi-supervised learning is advantageous when obtaining labeled data is constrained or resource-intensive, yet unlabeled data are abundant. Leveraging both data types enables semi-supervised learning to potentially surpass purely supervised approaches, especially in scenarios where labeled data alone fails to fully encapsulate the problem's complexity. 
+
+
+\end{itemize}
+
+\subsection{ Types of Deep Learning Networks}
+\begin{itemize}
+    \item \textbf{Convolutional Neural networks}: Figure\ref{fig:CNN Network} provides an overview of CNN architecture.
+CNN which is widely used in deep learning algorithms, is employed for image processing and object classification and detection, and medical image processing, it consists of different layers and extracts features from data. Below is the given working of CNN:
+\begin{enumerate}
+
+    \item  Input Data: The input is given in the form of a multi-dimensional array that represents an image. The element of each array responds to the intensity or color value of a pixel in the image.
+
+    \item  Convolutional Layers: CNN has multiple convolutional layers and each layer has a set of kernels or feature detectors that are applied to the input image. These kernels of feature detectors work as filters, these filters turn over the input image perform multiplications, and sum up the results to generate feature maps.
+
+
+    \item  Activation Function: A non-linear activation function is employed for the resulting feature maps. %It evaluates the weighted sum of inputs to determine if a neuron should activate.
+    Activation functions are essential components in neural networks, adding non-linearity to their computations. %They assess the weighted sum of inputs to decide if a neuron should activate, crucial for discerning complex patterns in data\cite{mathew2021determining}.
+    Common activation functions include the sigmoid, which compresses inputs between 0 and 1, and the Rectified Linear Unit (ReLU), preferred for its ability to capture intricate patterns and relationships by introducing non-linearity into the network. ReLU outputs the input for positive values and zero for negatives, effectively addressing issues like the vanishing gradient problem in deep learning. Activation functions are pivotal in enabling neural networks to approximate functions accurately, facilitating precise predictions.
+
+
+
+
+
+
+
+
+    \item  Pooling layers: These are integral components in CNNs, strategically placed between convolutional layers to decrease the spatial dimensions of feature maps while retaining valuable information\cite{chen2022plant}. Two common pooling operations are employed: max pooling and average pooling. The highest value within each pooling window is retained, adequately downsampling the feature maps in max pooling. Conversely, average pooling calculates the average value within each window. By selecting the maximum or average value, layers effectively lessen the size of the feature maps, resulting in computational efficiency while preserving significant features essential for subsequent layers' analysis. This process not only reduces computational complexity but also fosters robustness by promoting, making the network less reliant on precise spatial positioning of features. Essentially, pooling layers optimize network efficiency, mitigate overfitting, and bolster the network's performance in recognizing informative patterns out of visual data. 
+
+   \item Fully Connected Layers: Also known as dense layers, are pivotal elements in neural networks, especially for classification tasks after feature extraction by convolutional layers. These layers create dense interconnections, linking every neuron in a given layer with each neuron in the subsequent layer. This intricate network architecture establishes a robust framework for information transmission, facilitating thorough analysis and decision-making across different network layers. Essentially, fully connected layers play a crucial role in facilitating seamless information flow within neural networks, essential for accurate classification. They take input activations or features from the previous layer, compute weighted sums along with biases, and then apply activation functions to introduce non-linearities, resulting in output activations. 
+   Typically positioned towards the network's end, these layers are crucial for tasks like classification, regression, or feature extraction. However, they come with a challenge of increased parameters, often requiring effective regularization techniques like dropout and weight decay to curb overfitting. These layers act significantly in guiding neural networks to grasp complex patterns, enabling them to excel in various domains, ranging from image classification to NLP.
+
+  \item  Loss function and Optimization: 
+In CNN, a cornerstone of supervised learning, the model's predictions are evaluated against true labels using a loss function, which evaluates the deviation between predicted and actual outcomes. To improve performance, optimization algorithms are then employed to adjust the network's parameters, aiming to minimize this loss. Through iterative parameter adjustments, the model endeavors to refine its ability to accurately classify or predict outcomes based on the provided input data. This continuous process of fine-tuning parameters, driven by minimizing the loss function, is essential for CNNs to enhance their predictive accuracy over time. 
+  
+ 
+\end{enumerate}
+  
+
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/CNN Network.jpeg}
+    \caption{ CNN Architecture\cite{mandal2021introduction}}
+    \label{fig:CNN Network}
+\end{figure}
+
+          
+\newpage
+   \item \textbf{Long Short-Term Memory Networks}: LSTMs are a specialized kind of recurrent neural networks specifically crafted to address the challenge of retaining information over long sequences and mitigating the vanishing gradient problem. Unlike traditional RNNs, LSTMs are equipped with a unique architecture featuring a cell state and three distinct gates- forget, input, and output gates. Together, these gates control how information moves through the network, allowing it to remember certain things over time and forget others.
+   % Which information from the previous cell state should be kept is decided by the forget gate, and which new information should be incorporated by the input gate.
+   Consequently, the cell state is updated accordingly, integrating important information from both the present input state and the last state. Finally, the output gate controls which information from the cell state should be output as the hidden state of the LSTM. This intricate mechanism empowers LSTMs to effectively model sequential data, making them best-suited for tasks like natural language processing, and speech recognition. Figure \ref{fig: LSTM Network} provides an overview of LSTM architecture.
+   
+ 
+
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.80\linewidth, height= 6.5cm]{Chapters/LSTM fINAL.png}
+    \caption{ LSTM Network Architecture\cite{lstm}}
+    \label{fig: LSTM Network}
+\end{figure}
+
+
+                      
+
+   \item \textbf{ Recurrent Neural Networks}: RNNs are tailored to process sequential data by managing an internal state or memory. These networks handle input sequences one element at a time, such as time steps in a time series or words in a sentence, utilizing recurrent connections to incorporate information from prior elements into current computations. Figure \ref{fig:RNN Network} provides an overview of RNN architecture.Through backpropagation through time (BPTT) during training, RNN parameters are optimized to enable the network to make predictions. Despite their effectiveness in modeling sequential data, RNNs may encounter the vanishing gradient problem, hindering the learning of long-term dependencies. To solve this issue, advanced RNN architectures like LSTM and Gated Recurrent Units have been developed. 
+   % Typically comprising Input, Hidden, and Output layers, RNNs play a crucial role in processing sequential data, offering insights and predictions based on the patterns within the input sequence.  
+ 
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/RNN Network.jpg}
+    \caption{ RNN Network Architecture \cite{unknown}}
+    \label{fig:RNN Network}
+\end{figure}
+
+
+
+
+
+   \item \textbf{Generative Adversarial Networks}: The purpose of Generative Adversarial Networks (GANs) is to create new neural network samples that closely resemble the training data. GANs consist of two neural networks, the discriminator and the generator, and they function in a competitive manner. The generator creates synthetic data samples that attempt to resemble actual data from the training dataset using input from random noise. As this is going on, the discriminator is trained to distinguish between synthetic samples produced by the generator and actual data samples. During the training process, the discriminator aims to correctly identify real and generated samples, while the generator tries to trick it by producing increasingly realistic samples. %Throughout the training, the generator seeks to produce increasingly realistic samples to fool the discriminator, while the discriminator endeavors to accurately classify real and generated samples.
+   Gradients of the loss function are backpropagated through both networks to update parameters. This adversarial process continues until the generator produces samples which are difficult for the discriminator to distinguish from actual data. Once training is complete, the generator can produce new data samples by inputting random noise. 
+   % GANs find application in various domains, including image generation, data augmentation, and texture upscaling. 
+   GANs are particularly useful in creating realistic images, generating human faces, and enhancing video game graphics. Figure \ref{fig: GAN Network} provides an overview of GAN architecture.
+ 
+ \begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{Chapters/GAN Network.png }
+    \caption{ GAN Network Architecture\cite{castelle2020social}}
+    \label{fig: GAN Network}
+\end{figure}
+
+
+                        
+
+\end{itemize}
+
+
+
+
+
+
+
+\newpage
+\subsection{Apple Leaf Disease}
+
+When it comes to global cultivation, apples are the fruit that is grown in the most diverse geographical regions. Apples are the most widely available fruit because of their superior nutritional and therapeutic qualities. Agriculture plays an significant role in livelihoods impacting the billions of people\cite{zhu2022apple}. In India, agriculture, including the cultivation of fruits like apples, accounts for approximately 30\% of agricultural GDP. Over the last decade, India has noticed a 20\% increase in apple cultivation, but the production has only increased by a rise of 1-2\%. This highlights the challenges faced by orchard farmers due to diseases affecting the overall production of apple crops\cite{10002365}\cite{li2020apple}. Fungal diseases pose a significant threat to the quality of apple fruits in Himachal Pradesh, the leading producer state of apples. These diseases are typically classified into two categories: biotic and abiotic. Biotic diseases, which include Apple Scab, Apple Cedar Rust, Black Rot, Mosaic, and Leaf Blotch, are highly contagious and can spread rapidly among plants. These fungal infections can severely impact apple yields and quality, posing significant challenges to apple growers and the agricultural industry in the region\cite{10002365}. Below are diseases that are considered for this research work:
+
+
+\begin{enumerate}
+
+\item Apple Scab: Apple Scab is a serious fungal disease which is caused by Venturia inaequalis, which primarily affects apple trees. Leaves affected with apple scab tend to be olive-green to black lesions. This leaf disease can affect the fruit, resulting in dark color, and scabby spots on the skin, making them non-marketable. These infections can lead to degraded fruit quality and crop losses. Apple scabs occur more in humid and warm conditions. Effective management strategies include various cultural practices like pruning for enhanced air circulation, applying fungicides, and taking care of proper fertilizers. Figure \ref{fig: Apple Scab} provides an image of a leaf with apple scab disease.
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.70\linewidth, height= 6.5cm]{Chapters/Apple Scab.JPG}
+    \caption{Apple Scab Diseases \cite{KAGGLE_DATASET}}
+    \label{fig: Apple Scab}
+\end{figure}
+
+
+
+
+\item Apple Cedar Rust: Apple cedar rust, a fungal disease caused by the “Gymnosporangium juniperi-virginianae” pathogen, impacts both apple trees and cedar trees. The disease cycle commences when fungal spores are released from cedar trees, particularly Eastern Red Cedar, during damp weather. Figure \ref{fig: Cedar Apple Rust} provides an image of a leaf with cedar apple rust disease.These spores then find their way to apple trees, leading to the formation of infected symptoms like yellow-orange spots on leaves and the fruit. Over time, these spots may grow, evolving into rust-colored lesions. In many cases, apple cedar rust can lead to premature leaf loss, reduced fruit quality, and yield reductions. Managing this condition involves strategies like pruning infected cedar trees to minimize spore production, applying fungicides to safeguard apple trees, and selecting apple varieties resistant to the disease.
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.70\linewidth, height= 6.5cm]{Chapters/Cedar Apple Rust.JPG}
+    \caption{Cedar Apple Rust Diseases \cite{KAGGLE_DATASET}}
+    \label{fig: Cedar Apple Rust}
+\end{figure}
+
+                                      
+
+\item Black Rot: It is a fungal infection caused by “Botryosphaeria obtuse”. Black rot typically forms dark spots and lesions, these lesions occur on leaves and stems. Black rot can result in post-harvesting losses. The disease occurs mostly because of warm, and humid conditions and capitalizes during times of rain or elevated humidity. Management practices include better pruning, applying fungicides, early detecting disease, and removal of infected plant material to safeguard fruit yields. Figure \ref{fig: Black Rot} provides an image of a leaf with black rot disease.
+
+\end{enumerate}
+
+
+
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.70\linewidth, height= 6.5cm]{Chapters/Black Rot .JPG}
+    \caption{Black Rot Diseases \cite{KAGGLE_DATASET}}
+    \label{fig: Black Rot}
+\end{figure}
+
+
+
+It is very important to timely detect and quickly diagnose plant disease to increase production capacity\cite{10002365}. In the context of apple orchards, preventing and detecting leaf diseases holds the utmost importance for maintaining orchard health and maximizing fruit production. Early detection plays a pivotal role in curbing disease spread and mitigating economic losses associated with compromised yields.
+
+
+\section{Research gaps}
+\noindent The thesis addressed the following research gaps in apple leaves disease detection: 
+
+\begin{enumerate}
+    \item The main challenge of the machine and deep learning algorithms for vision applications is the complexity of the computational models that can be generalized beyond the training distribution and are robust to adversarial attacks and other potential image tampering attacks.
+   
+    \item Deep learning algorithms generally demands for a huge data to ensure that the model can deliver the desired results. The unavailability of datasets that contain all types of possible diseases under various meteorological conditions and varying temperatures. There is a lack of large and diverse datasets of plant disease images that are publicly available. 
+    % This makes it difficult to develop and train machine learning models that are accurate and robust enough to be used in real-world settings.
+
+   
+    
+    \item Development of models with simultaneous detection of many diseases. Plants can be infected with multiple diseases simultaneously, and the symptoms of these diseases can often be similar. This acts as a challenge in developing ML models that can accurately detect multiple diseases simultaneously.
+    
+    \item Development of models that are robust to environmental variations, plant disease symptoms can vary depending on environmental factors such as lighting, temperature, and humidity. This can make it difficult to develop machine-learning models that are robust enough to be used in a variety of conditions
+   
+    %\item While training, some parameters need to be defined before the learning process. These parameters are called hyperparameters. Changing the value of these parameters by a small amount can considerably change the model's efficiency. 
+   
+\end{enumerate}
+
+
+
+
+\section{Motivation}
+The motivation is derived from the critical importance of preventing orchard health and increasing the fruit yield. By detecting disease at an early stage, farmers can implement measures to prevent widespread infection and reduce crop losses, hence using fewer chemicals and using traditional environmentally friendly practices. Hence, ensuring the supply of high-quality fruit to consumers.
+
+
+
+\section{Objective}
+\begin{enumerate}
+\item The primary goal is to use DL methodologies for detection of leaf diseases of apple trees.
+
+
+\item Research is being done on various deep-learning models comparing them with the proposed YOLOv8 model.
+
+
+\item To validate the PlantVillage dataset is being used.
+\end{enumerate}
+
+
+
+
+
+
+\section{Organization of thesis}
+\noindent The thesis consists of deep learning architectures capable of classifying and detecting apple leaf diseases. Evaluation metrics used to validate their performance are described and compared with popular plant disease detection methods. The thesis' remaining sections are organized as follows: 
+
+
+\textbf{Chapter \ref{C1} : Introduction} : This chapter introduces the research work involved, provides an overview to the work.
+
+ \textbf{Chapter \ref{C2} :  Literature Review} : It includes discussion regarding literature review of plant disease detection studies and datasets that were studied. Through research studies related to disease detection, multiple research gaps were identified to form the basis of this research work. This chapter includes the reviewed literature on the recent apple disease detection methods, including their methodology, disease types detected, and their advantages and disadvantages. 
+
+ \textbf{Chapter \ref{C3} : Proposed Methodology} : This chapter proposed a concise methodology for apple leaf disease identification. %The framework YOLOv8 accomplished high accuracy of $99.5\%$ for the PlantVillage dataset. YOLOv8 is a concise CNN-based method that is trained on the PlantVilalage dataset for disease detection on apple leaves, thereby showing the optimal performance.
+
+ \textbf{Chapter \ref{C4} : Implementation and Results} : This chapter concludes the results that are obtained , and carefully analyzed using different metrices.
+
+
+
+
+ \textbf{Chapter \ref{C5} : Conclusion}: It culminates with a comprehensive conclusion that summarizes the key findings and highlights the significant contributions of the research. This section offers insights into potential future avenues for study, outlining areas that warrant further exploration. Additionally, suggestions are provided for addressing aspects that require deeper investigation, thereby facilitating continued research and advancement in the domain.
+
+
+
+
+
+
+
+

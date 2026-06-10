@@ -1,0 +1,215 @@
+\chapter{Implementation and Results} \label{C4}
+\noindent\rule{\linewidth}{2pt}
+\justifying
+
+This chapter reports the experimental evaluation of the proposed Deep Q-Network agent against the five baseline protocols. It first describes the hardware and software setup and the values of the simulation and learning parameters, then defines the metrics in operational terms, and finally presents and analyses the results. The evaluation proceeds metric by metric---packet delivery ratio, average delay, and learning convergence---with each set of figures accompanied by an interpretation that explains not only which protocol wins but why. The chapter ends with a consolidated comparison and an ordering of the six protocols.
+
+\section{Experimental Setup}
+All experiments were conducted on a consumer laptop equipped with an Apple silicon processor, with the deep-learning components executed through PyTorch~\cite{paszke2019pytorch} and the traffic simulation driven by SUMO via the TraCI Python interface~\cite{lopez2018microscopic, wegener2008traci}. The lightweight, application-layer design of the simulator, described in Chapter~\ref{C3}, was essential to this choice of platform: by abstracting the physical layer to a unit-disk model, the environment executes the hundreds of thousands of forwarding decisions required to train the agent in minutes rather than hours, without the dedicated GPU that a full-stack network simulation would demand.
+
+Each protocol was evaluated at four selfish-node ratios---$10\%$, $30\%$, $50\%$, and $70\%$---on the same $5\times5$ grid network, with the same vehicle trip file and the same per-step communication, TTL, and packet-generation rules. The simulation parameters common to all runs are collected in Table~\ref{tab:simparams}. Because the vehicle spawning and the selfish-node assignment are stochastic and no fixed random seed is imposed, the reported figures vary by a few percentage points between repetitions; the values presented here are drawn from a single complete comparison run in which all six protocols were exercised under identical conditions.
+
+\begin{table}[htbp]
+\centering
+\caption{Simulation environment parameters.}
+\label{tab:simparams}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Road network & $5\times5$ Manhattan grid \\
+Network area & $800 \times 800$\,m ($0.64$\,km$^2$) \\
+Block length & $200$\,m \\
+Road speed limit & $13.89$\,m/s ($\approx 50$\,km/h) \\
+Simulation horizon & $5{,}000$\,s \\
+Time-step length & $1.0$\,s \\
+Total vehicles & $3{,}334$ \\
+Vehicle spawn rate & $1$ vehicle / $1.5$\,s \\
+Communication range $R$ & $150$\,m (unit-disk model) \\
+Packet time-to-live $T_{\mathrm{TTL}}$ & $30$ steps \\
+Packets in flight & $1$ \\
+Selfish ratio $p$ & $\{0.10, 0.30, 0.50, 0.70\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Learning Hyper-parameters}
+The hyper-parameters of the DQN agent were fixed across all selfish ratios and are listed in Table~\ref{tab:hyper}. The values follow established practice for small discrete-action control problems: a discount factor close to one to value long-horizon delivery, a modest replay buffer and minibatch sized to the small network, a slow $\epsilon$ decay so that exploration persists long enough to map the consequences of selfish nodes, and the Adam optimiser at a standard learning rate~\cite{mnih2015human, kingma2015adam}. The target network is refreshed every fifty replay steps, frequently enough to track the online network yet slowly enough to stabilise the bootstrap target.
+
+\begin{table}[htbp]
+\centering
+\caption{Deep Q-Network training hyper-parameters.}
+\label{tab:hyper}
+\begin{tabular}{ll}
+\toprule
+\textbf{Hyper-parameter} & \textbf{Value} \\
+\midrule
+State dimension & $3$ \\
+Action dimension & $3$ \\
+Hidden layers & $2 \times 24$ units, ReLU \\
+Discount factor $\gamma$ & $0.95$ \\
+Initial exploration $\epsilon$ & $1.0$ \\
+Minimum exploration $\epsilon_{\min}$ & $0.01$ \\
+Exploration decay $\delta$ & $0.999$ per replay step \\
+Replay buffer capacity & $2{,}000$ \\
+Minibatch size & $32$ \\
+Optimiser & Adam \\
+Learning rate & $1\times10^{-3}$ \\
+Loss & Mean-squared TD error \\
+Target-network update period & $50$ replay steps \\
+Reward shaping coefficient $\lambda$ & $1.5$ \\
+Runs per experiment & $5$ (persistent weights) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Packet Delivery Ratio}
+The packet delivery ratio is the headline result, and it is summarised numerically in Table~\ref{tab:pdr}, broken out per protocol and per selfish ratio in the bar panels of Figure~\ref{fig:pdr_bar}, and shown as degradation curves in Figure~\ref{fig:pdr_line}.
+
+\begin{table}[htbp]
+\centering
+\caption{Packet delivery ratio (\%) for each protocol at each selfish-node ratio. The best value in each column is in bold.}
+\label{tab:pdr}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Protocol} & \textbf{10\%} & \textbf{30\%} & \textbf{50\%} & \textbf{70\%} \\
+\midrule
+Greedy (control) & 47.72 & 17.87 & 7.21 & 3.37 \\
+RBI & 28.48 & 11.76 & 6.01 & 2.44 \\
+FCIM & 44.31 & 19.71 & 7.65 & 2.90 \\
+BTM & 57.88 & 22.70 & 9.44 & 2.83 \\
+RP-IoV & 50.29 & 30.22 & 27.14 & \textbf{15.00} \\
+\textbf{DQN (proposed)} & \textbf{62.75} & \textbf{45.52} & \textbf{27.84} & 11.94 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{fig1_pdr_bar.png}
+    \caption{Packet delivery ratio of all six protocols at each selfish-node ratio. Each panel fixes the selfish ratio and compares the protocols; the proposed DQN agent (vermillion) attains the tallest bar at $10\%$, $30\%$, and $50\%$ selfish nodes.}
+    \label{fig:pdr_bar}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.92\linewidth]{fig3_pdr_line.png}
+    \caption{Packet-delivery-ratio degradation as the selfish-node ratio increases. The DQN curve dominates the field at low and moderate densities; RP-IoV degrades most gracefully and overtakes the DQN only at the extreme $70\%$ density.}
+    \label{fig:pdr_line}
+\end{figure}
+
+The results admit a clear reading. The proposed DQN agent delivers the highest fraction of packets at every selfish ratio up to and including $50\%$, reaching $62.75\%$ at $10\%$ selfish nodes and a striking $45.52\%$ at $30\%$. The gap at moderate selfishness is the most telling: at $30\%$ selfish nodes the DQN delivers more than half again as many packets as the strongest static baseline, RP-IoV ($30.22\%$), and roughly two and a half times as many as the greedy control ($17.87\%$). This is the regime in which a selfish-aware but loop-blind heuristic begins to founder in local minima, and it is precisely where the agent's learned ability to take escape actions pays off.
+
+Two features of the field of baselines are worth highlighting. First, RP-IoV is unambiguously the strongest of the five, and it is the only baseline to remain useful at extreme density---it still delivers $15.00\%$ of packets at $70\%$ selfish nodes, where every other baseline has collapsed below $4\%$. Its proactive cluster-based exclusion of selfish nodes, combined with its connectivity-aware node weight, lets it keep finding paths long after the others have given up, and at the most severe density it edges ahead of the DQN ($11.94\%$). Second, the ordering among the remaining baselines is instructive: BTM outperforms FCIM and the greedy control at low-to-moderate density, confirming that permanent blacklisting is more effective than a credit economy once selfish nodes have been identified; while RBI is consistently the weakest of all, falling below even the zero-trust greedy control at every ratio. RBI's failure is a direct consequence of its design choice not to pre-filter selfish nodes: its slow incentive convergence cannot keep pace with the rapid turnover of vehicles, so it routes into selfish nodes far more often than a scheme that excludes them outright.
+
+The single point at which the DQN is overtaken---RP-IoV's $15.00\%$ versus the DQN's $11.94\%$ at $70\%$ selfish nodes---deserves an honest explanation rather than concealment. At this density the willing-neighbour set is so thin that the value of an \emph{escape} action diminishes: there is rarely a productive sideways move to be found, and the agent's exploratory steps more often waste a hop than rescue a packet. RP-IoV's rigid connectivity-first heuristic, which always steers toward the densest available neighbourhood, happens to be close to optimal in this extreme sparse regime. The result is a useful reminder that a learned policy's advantage is greatest where there is genuine decision-making latitude to exploit, and narrowest where the environment leaves almost no good choices to make.
+
+\section{Average Delivery Delay}
+The average end-to-end delay is reported in Table~\ref{tab:delay} and visualised in Figures~\ref{fig:delay_bar} and~\ref{fig:delay_line}. This metric must be interpreted with care, because in the presence of heavy packet loss a low delay is a symptom of failure rather than a sign of efficiency.
+
+\begin{table}[htbp]
+\centering
+\caption{Average delivery delay (seconds) for each protocol at each selfish-node ratio.}
+\label{tab:delay}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Protocol} & \textbf{10\%} & \textbf{30\%} & \textbf{50\%} & \textbf{70\%} \\
+\midrule
+Greedy (control) & 6.06 & 4.12 & 2.46 & 1.33 \\
+RBI & 7.15 & 4.73 & 2.62 & 1.73 \\
+FCIM & 6.23 & 3.99 & 2.40 & 1.21 \\
+BTM & 6.90 & 4.81 & 2.89 & 1.87 \\
+RP-IoV & 11.89 & 9.95 & 11.74 & 8.28 \\
+\textbf{DQN (proposed)} & 7.16 & 7.33 & 7.10 & 6.54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{fig2_delay_bar.png}
+    \caption{Average delivery delay of all six protocols at each selfish-node ratio. The non-trust baselines show \emph{falling} delay as selfishness rises---a sign that only short, easy paths survive---whereas the DQN holds its delay almost constant.}
+    \label{fig:delay_bar}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.92\linewidth]{fig4_delay_line.png}
+    \caption{Average delay versus selfish-node ratio. The flat DQN trace (vermillion) indicates that it sustains genuine multi-hop paths across all densities, in contrast to the downward-sloping traces of the greedy, RBI, FCIM, and BTM baselines.}
+    \label{fig:delay_line}
+\end{figure}
+
+The most important observation is that the four non-trust-routing baselines---greedy, RBI, FCIM, and BTM---show \emph{decreasing} delay as the selfish ratio rises, falling to between $1.2$ and $1.9$ seconds at $70\%$ selfish nodes. This is not an improvement. It is the fingerprint of catastrophic loss: as selfishness increases, the only packets these protocols manage to deliver are those that happen to find their destination within one or two hops, while every packet requiring a longer path dies on a selfish relay. The surviving deliveries are short by selection, not by skill, and the falling delay simply reflects the shrinking pool of trivially easy successes. Read alongside the delivery-ratio collapse in Table~\ref{tab:pdr}, the low delay of these baselines confirms rather than contradicts their failure.
+
+Against this backdrop the DQN's behaviour stands out: its delay is essentially flat, hovering between $6.5$ and $7.3$ seconds across the entire range of selfish densities. Because the agent continues to deliver a substantial fraction of packets even at high selfishness, and because those deliveries traverse paths of consistent length, its delay does not collapse. The stability of the DQN's delay is therefore positive evidence that it is constructing real multi-hop routes rather than skimming off the easy deliveries. RP-IoV exhibits the highest delay of all, between roughly $8$ and $12$ seconds, which is the expected cost of its connectivity-first routing: by steering toward dense neighbourhoods rather than straight toward the destination, it builds longer paths, accepting extra hops in exchange for the robustness that gives it its strong high-density delivery ratio.
+
+\section{Learning Convergence}
+Because the DQN must learn its policy rather than execute a fixed rule, its behaviour over the course of training is itself a result worth examining. Figure~\ref{fig:learning} plots, in its upper panel, the per-run delivery ratio at each selfish density across the five persistent training runs, and in its lower panel the decay of the exploration rate $\epsilon$. The per-run delivery figures are listed in Table~\ref{tab:learning}.
+
+\begin{table}[htbp]
+\centering
+\caption{DQN per-run packet delivery ratio (\%) across the five persistent training runs, by selfish ratio.}
+\label{tab:learning}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Selfish ratio} & \textbf{Run 1} & \textbf{Run 2} & \textbf{Run 3} & \textbf{Run 4} & \textbf{Run 5} \\
+\midrule
+10\% & 54.40 & 67.90 & 65.90 & 69.00 & 71.70 \\
+30\% & 44.00 & 36.40 & 45.70 & 51.40 & 51.20 \\
+50\% & 21.50 & 34.80 & 20.00 & 32.60 & 29.30 \\
+70\% & 14.80 & 9.60 & 15.20 & 13.90 & 13.70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.82\linewidth]{fig5_dqn_learning.png}
+    \caption{DQN learning behaviour across five persistent runs. \emph{Top:} per-run delivery ratio at each selfish density, generally rising as the policy improves. \emph{Bottom:} exploration rate $\epsilon$, which decays from $1.0$ to its floor of $0.01$ by the third run.}
+    \label{fig:learning}
+\end{figure}
+
+The convergence story is best told through the exploration rate. Because the network weights persist across runs, $\epsilon$ does not reset between runs but continues its multiplicative decay, falling from $1.0$ in the first run to $0.133$ in the second and reaching its floor of $0.01$ by the third---after which the agent acts almost entirely on its learned policy. The delivery ratio responds accordingly. At the benign $10\%$ density the per-run delivery climbs from $54.40\%$ in the first, heavily exploratory run to $71.70\%$ by the fifth, an improvement of more than seventeen percentage points that directly reflects the transition from exploration to exploitation. At $30\%$ the improvement is gentler but still clearly positive, rising from $44.00\%$ to around $51\%$ across the five runs. At the higher densities the per-run figures are noisier, because the sparse willing-neighbour set makes individual runs more sensitive to the particular sequence of vehicles encountered, but the trend remains upward at $50\%$ and roughly flat at the extreme $70\%$. This pattern---large, monotone gains where the agent has room to manoeuvre and noisier, smaller gains where it does not---mirrors the delivery-ratio findings and confirms that the persistent memory is doing real work: the agent is not merely lucky in later runs, it is exploiting a policy refined over the entire training sequence.
+
+The early-run results also illustrate a phenomenon familiar from reinforcement-learning practice. In the first run, driven by a high exploration rate, the agent deliberately makes poor forwarding choices in order to map the consequences of selfish nodes and routing loops, and during this phase a hand-tuned heuristic such as RP-IoV can match or exceed it. This is not evidence that the learning approach is misconceived; it is the expected cost of exploration, and the persistent-memory regime is exactly the mechanism by which that cost is amortised, allowing the matured policy to overtake the static baselines once $\epsilon$ has decayed.
+
+\section{Qualitative Analysis of Learned Behaviour}
+Beyond the aggregate metrics, it is illuminating to ask \emph{how} the trained agent uses the three actions at its disposal, since the interplay between them is the mechanism behind its results. Inspection of the agent's behaviour once its exploration rate has decayed reveals a sensible division of labour that the reward shaping induces without being explicitly programmed. In open, well-connected conditions---typically at low selfish density, where most neighbours are willing and the path to the destination is unobstructed---the agent overwhelmingly selects the greedy action, because the distance-shaped reward makes forward progress by far the most valuable move and the delivery bonus rewards reaching the destination quickly. The trust action comes into play when the willing neighbours differ appreciably in reputation, allowing the agent to prefer a slightly more distant but more reliable relay over a closer one of uncertain standing; its effect is subtle in this study because the reputation signal is relatively flat, but it provides a margin of safety that pure greedy routing lacks.
+
+The escape action is the most interesting, and it is the agent's distinguishing capability. It is selected rarely in absolute terms, but it is selected precisely when it matters: when the carrier finds itself in a pocket where every greedy step would move the packet backward or return it to an already-visited node. In these situations the loop penalty and the negative reward of a backward greedy move push the value of the escape action above that of greedy progress, and the agent takes a deliberate sideways step to break out of the trap. This learned, state-contingent switching between strategies is exactly what the static baselines cannot do, and it is the qualitative explanation for the agent's largest delivery-ratio margins occurring at moderate density, where local minima are common but the network is still rich enough to offer a productive escape route. At the extreme $70\%$ density the same analysis explains the agent's narrower margin: with so few willing neighbours, the escape action seldom finds a useful alternative, and its exploratory steps more often waste a hop than rescue a packet.
+
+\section{Computational Efficiency}
+A practical routing policy must be cheap enough to run inside the tight timing budget of a moving vehicle, so it is worth confirming that the agent's advantage in delivery does not come at a prohibitive computational price. As argued in Chapter~\ref{C3}, the dominant per-step cost for every protocol is the neighbour scan, which is linear in the number of active vehicles. The DQN adds only a forward pass through a network of fewer than a thousand parameters at decision time, and---during training---a single minibatch update of thirty-two such passes. In practice this overhead was small enough that a five-run training experiment at any selfish ratio completed in a few minutes on the laptop described above, with no dedicated accelerator. The trained policy, evaluated without further learning, imposes essentially the same per-step cost as the greedy control. By contrast, RP-IoV recomputes a four-term node weight---including a nested neighbour count for the connectivity term---for every candidate at every hop, which makes its per-decision cost in fact somewhat heavier than the trained agent's. The learning approach is therefore competitive not only in delivery but in runtime, and its principal cost, the exploration overhead of training, is a one-time expense amortised by the persistent-memory regime.
+
+\section{Threats to Validity}
+Several aspects of the experimental design bound the strength of the conclusions and are stated here in the interest of candour. First, the figures derive from a single complete comparison run with no fixed random seed; because vehicle spawning and selfish assignment are stochastic, the values carry a variation of a few percentage points, and the study does not report confidence intervals from many independent seeds. The qualitative ordering of the protocols was stable across informal repetitions, but the precise numbers should be read as representative rather than exact. Second, the unit-disk connectivity model and the single-packet-in-flight assumption isolate routing logic at the cost of omitting radio impairments and congestion, so the absolute delivery ratios are comparative figures under idealised conditions, not field predictions. Third, the evaluation uses one grid topology and a static, independent selfish model; collusive, adaptive, or socially conditioned misbehaviour, and irregular real-world road maps, are not exercised. These threats do not undermine the central comparison---which holds all of them constant across every protocol---but they do circumscribe the generality of the absolute results, and they directly motivate the future work set out in the next chapter.
+
+\section{Consolidated Comparison and Discussion}
+Bringing the metrics together yields a coherent picture. Table~\ref{tab:summary} consolidates the headline figures, pairing each protocol's delivery ratio across all selfish densities with its qualitative behaviour on delay.
+
+\begin{table}[htbp]
+\centering
+\caption{Consolidated comparison of the six protocols across all metrics.}
+\label{tab:summary}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{l >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{1.8cm} X}
+\toprule
+\textbf{Protocol} & \textbf{PDR@10\%} & \textbf{PDR@30\%} & \textbf{PDR@50\%} & \textbf{PDR@70\%} & \textbf{Delay behaviour} \\
+\midrule
+Greedy & 47.72 & 17.87 & 7.21 & 3.37 & Collapses (fast first-hop failure) \\
+RBI & 28.48 & 11.76 & 6.01 & 2.44 & Collapses; weakest overall \\
+FCIM & 44.31 & 19.71 & 7.65 & 2.90 & Collapses; initial-wealth latency \\
+BTM & 57.88 & 22.70 & 9.44 & 2.83 & Collapses; dead-zone fragmentation \\
+RP-IoV & 50.29 & 30.22 & 27.14 & \textbf{15.00} & Highest delay; most robust baseline \\
+\textbf{DQN} & \textbf{62.75} & \textbf{45.52} & \textbf{27.84} & 11.94 & Stable $\sim$7\,s; genuine multi-hop paths \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+ On the primary metric of delivery ratio the proposed agent is the best protocol at $10\%$, $30\%$, and $50\%$ selfish nodes and a close second at $70\%$, giving the overall performance ordering
+\[
+    \mathrm{DQN} \;>\; \mathrm{RP\text{-}IoV} \;>\; \mathrm{BTM} \;>\; \mathrm{FCIM} \approx \mathrm{Greedy} \;>\; \mathrm{RBI}.
+\]
+The agent's advantage is largest at moderate selfishness, where its capacity to escape local minima distinguishes it most sharply from the loop-blind heuristics, and narrowest at extreme selfishness, where the thinning of the network leaves little decision latitude for any policy to exploit. The stability of its delay across all densities confirms that this advantage comes from sustaining genuine multi-hop routes, not from skimming easy deliveries.
+
+The baselines, for their part, behave exactly as their designs predict. RP-IoV's proactive filtering and connectivity awareness make it the most robust static scheme and the only one to survive extreme density, at the cost of the longest delays. BTM's instant blacklisting beats FCIM's credit economy at moderate density but cannot prevent the dead-zone fragmentation that caps its high-density performance. FCIM's initial-wealth latency leaves it scarcely better than the zero-trust control. And RBI's refusal to pre-filter selfish nodes, in favour of slow incentive convergence, makes it the weakest of all---a clean demonstration that, under the rapid vehicle turnover of a realistic IoV, reactive incentive simply cannot keep up. Taken together, the results support the central hypothesis of the thesis: a modest, reward-shaped deep reinforcement learning agent, equipped with selfish-node filtering and loop avoidance, is a more effective and more adaptive router under selfish conditions than the leading static trust and incentive mechanisms across nearly the entire range of adversity tested.

@@ -1,0 +1,362 @@
+\documentclass[a4paper,timesnewroman,12pt,twoside]{report}
+
+\usepackage[a4paper]{geometry}
+\geometry{verbose, tmargin=25mm, bmargin=25mm, lmargin=38mm, rmargin=25mm}
+\linespread{1.5}
+\usepackage{makecell}
+\usepackage{tabularx}
+\usepackage{authblk, lineno, hyperref, color, lscape, url, sectsty}
+\usepackage[autostyle]{csquotes}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[labelfont=bf]{caption}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{emptypage}
+\usepackage{amsmath, amsfonts, mathtools, notoccite}
+\usepackage{pdfpages}
+\usepackage{array, float, multirow, graphicx, setspace, cleveref, cite, url, titlesec, tocloft, tocbibind}
+\usepackage{chngcntr, rotating, pdflscape, enumitem, subcaption}
+\usepackage{calligra}
+\usepackage{fullpage}
+\usepackage{times}
+\usepackage{fancyhdr, amssymb, booktabs, wrapfig, tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{0,0,255}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=linkblue,
+    filecolor=linkblue,      
+    urlcolor=linkblue,
+    citecolor=linkblue,
+}
+\numberwithin{equation}{section}
+
+\DeclareCaptionSubType{figure}
+\renewcommand\thesubfigure{(\alph{subfigure})}
+\captionsetup[subfigure]{labelformat=simple}
+
+\titleformat{\chapter}[display]
+{\normalfont\huge\bfseries\color{black}}{\textit{\chaptertitlename\ \thechapter}}{8pt}{\huge} %25mm
+
+\titlespacing*{\chapter}{0pt}{5cm}{8pt} %0mm, 5cm, 2cm
+
+\graphicspath{{./Figures/}}
+
+\renewcommand\cftaftertoctitle{\par\noindent\rule{\textwidth}{2pt}\par\vskip -3.5em}
+
+\renewcommand\cftafterloftitle{\par\noindent\rule{\textwidth}{2pt}\par\vskip -3.0em}
+
+\renewcommand\cftafterlottitle{\par\noindent\rule{\textwidth}{2pt}\par\vskip -3.0em}
+\setlist[itemize]{noitemsep}
+
+\usepackage{ragged2e}
+
+\setlength{\TPHorizModule}{1mm}
+\setlength{\TPVertModule}{1mm}
+\usepackage{xcolor}
+\setlength{\arrayrulewidth}{0.3mm}
+\setlength{\tabcolsep}{10pt}
+\renewcommand{\arraystretch}{0.5}
+\usepackage{hyperref}
+\newcommand\tab[1][1cm]{\hspace*{#1}}
+\restylefloat{table}
+\begin{document}
+
+\begin{titlepage}
+
+\begin{center}
+\Large \textbf{ Apple Leaf Disease Prediction using modified YOLOv8 Algorithm}\\[0.1in]
+\large \textit{A dissertation submitted in partial fulfillment of the requirements
+\\for the degree of\\[0.05in] }
+\vspace{0.2in}
+\Large{\textbf{Masters of Technology}\\[0.1in]}
+\large{\textit{Submitted by}\\[0.05in]}
+
+
+
+
+\begin{center} 
+    \textbf{Tamana}\\
+    \textbf{22MCS017}\\
+
+    M.Tech, CSE \\
+\end{center}
+
+\vspace{.1in}
+
+\textit{Under the guidance of}\\[0.05in]
+\textbf{Dr. Sangeeta Sharma}\\[0.15in]
+
+\vspace{.2in}
+
+\includegraphics[width=0.3\textwidth]{logo.jpg}\\[0.2in]
+\normalsize
+\textbf{\large{DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING \\[0.1in] NATIONAL INSTITUTE OF TECHNOLOGY HAMIRPUR\\[0.05in]HAMIRPUR, HIMACHAL PRADESH -177005 (INDIA)}}\\[0.05in]
+
+\vspace{.05in}
+
+\end{center}
+
+\end{titlepage}
+
+\newcommand{\CC}{C\nolinebreak\hspace{-.05em}\raisebox{.4ex}{\tiny\bf +}\nolinebreak\hspace{-.10em}\raisebox{.4ex}{\tiny\bf +}}
+\def\CC{{C\nolinebreak[4]\hspace{-.05em}\raisebox{.4ex}{\tiny\bf ++}}}
+\newpage
+
+\begin{minipage}{0.15\textwidth}
+\begin{figure}[H]
+\includegraphics[scale = 0.34]{logo.jpg}
+\end{figure}
+\end{minipage}
+\begin{minipage}{0.8\textwidth}
+\begin{center}
+\textbf{\\[0.1in]Department of Computer Science and Engineering\\National Institute of Technology Hamirpur\\Hamirpur (H.P), India-177005}
+\end{center}
+\end{minipage}
+\newline
+\line(1,0){470}
+\begin{center}
+\LARGE\textbf{Candidate's Declaration}   
+\end{center}
+\pagenumbering{Roman}
+I hereby certify that the work which is being presented in the dissertation entitled  \textbf{“ Apple Leaf Disease Prediction using modified YOLOv8 Algorithm”} in partial fulfillment of the requirements for the award of the Degree of  \textbf {Master of Technology} and submitted in the Department of Computer Science and Engineering of the National Institute of Technology Hamirpur, is an authentic record of my own work carried out during a period from July 2023 to June 2024 under the supervision of Dr. Sangeeta Sharma, Assistant Professor, Department of Computer Science and Engineering, National Institute of Technology Hamirpur.
+
+The matter presented in this dissertation has not been submitted by me for the award of any other degree of this or any other Institute/University.
+
+\begin{flushright}
+\begin{textblock}{35}(150,140)
+      %\includegraphics[width=20mm]{sign.jpg}
+\end{textblock}
+\textbf{Tamana\\
+(22MCS017)
+}\\ 
+\end{flushright}
+
+This is to certify that the above statement made by the candidate is correct to the best of my knowledge.
+
+
+
+\begin{flushright}
+        \begin{textblock}{40}(140,178)
+  %\includegraphics[width=25mm]{supervisor.jpg}
+\end{textblock}
+		\textbf{Dr. Sangeeta Sharma}\\
+	\textbf{Date: 31.05.2024} \hfill 
+ \textbf{Assistant Professor
+ }
+\end{flushright}
+
+The M.Tech Viva-Voce Examination of Tamana, M.Tech student, has been successfully held on ..........
+\\
+
+\begin{minipage}{0.4\textwidth}
+\begin{flushleft}
+            \textbf{.............................................}\\
+		\textbf{External Examiner}
+\end{flushleft}
+\end{minipage}
+\hfill
+\begin{minipage}{0.4\textwidth}
+\begin{flushright}
+            \begin{textblock}{40}(140,215)
+      %\includegraphics[width=25mm]{supervisor.jpg}
+            \end{textblock}
+            \textbf{.............................................}\\
+        \textbf{Signature of Supervisor}
+  
+\end{flushright}
+\end{minipage}
+
+\vspace{0.18in}
+\begin{minipage}{0.4\textwidth}
+\begin{flushleft}
+            \textbf{.............................................}\\
+		\textbf{Internal DEB Member} \\
+            %\textbf{.............................................}\\
+		%\textbf{DMPC Convener} \\
+\end{flushleft}
+\end{minipage}
+\hfill
+\begin{minipage}{0.3\textwidth}
+    \begin{flushleft}
+            \textbf{.............................................}\\
+		\textbf{External DEB Member} \\
+            %\textbf{.............................................}\\
+		%\textbf{HOD CSE} \\
+    \end{flushleft}
+\end{minipage}
+
+
+
+% \begin{tabbing}
+% \hspace{-0.1cm}
+% \textbf{Signature of Supervisor}
+% \hspace{1.3cm}
+% \textbf{Member from DoCSE}
+% \hspace{1.2cm}
+% \textbf{Member from other Dept.}
+% \end{tabbing}
+% \vspace{4.0\baselineskip}
+\newpage
+
+
+\begin{flushleft}
+   \Large\textbf{ACKNOWLEGEMENT} \\ 
+\end{flushleft}
+\noindent\rule{\linewidth}{2pt}
+I would like to begin by expressing my gratitude to the Almighty for granting me the passion and determination to complete this research endeavor. I am deeply thankful to my supervisor, \textbf{Dr. Sangeeta Sharma, Assistant Professor }in the Computer Science and Engineering Department at the National Institute of Technology Hamirpur, HP, for her unwavering support and guidance throughout the journey of my M. Tech. dissertation. Her motivation and tireless efforts have been invaluable in deepening my understanding of the research area and navigating through the various stages of my dissertation work. The extensive feedback, insightful discussions, and constructive interactions with Dr. 
+ Sangeeta Sharma have significantly influenced the final outcome and quality of my M. Tech. dissertation.
+ \par	
+Furthermore, I thank my thesis committee members for their time and expertise in evaluating this work. Their feedback and suggestions have contributed significantly to its refinement.	
+\par
+The completion of this thesis would not have been possible without the collective contributions of these individuals, and for their support and guidance, I am profoundly grateful. 
+
+\begin{flushright}
+\begin{textblock}{40}(145,93)
+      %\includegraphics[width=20mm]{Ashish_Sign.jpg}
+\end{textblock}
+\textbf{Tamana}  \\ 
+\end{flushright}
+\newpage
+
+\vspace{4.0\baselineskip}
+
+
+
+\begin{flushleft}
+   \Large\textbf{ABSTRACT} \\ 
+\end{flushleft}
+\noindent\rule{\linewidth}{2pt}
+Apple orchards face formidable challenges in disease management, with black rot, apple scab, and cedar apple rust being prominent fungal adversaries\cite{10369173}. Dealing with such an apple orchard disease is no small feat. This study introduces a sophisticated methodology to accurately spot and classify these diseases using the YOLOv8 model. The YOLOv8 model is fine-tuned, tweaking specific parts to make it more responsive to the unique traits of black rot, apple scab, and cedar apple rust leveraging in the Plant Village dataset. The YOLOv8 model represents a better evolution within the YOLO series, developed to increase the detection speed while maintaining a great level of accuracy. The architecture consists of numerous convolutional layers, which enable feature extraction from input images, resulting in pinpoint accuracy in disease identification. The model undergoes end-to-end training, and it acquires the ability to learn from input data, improving its predictive performance for leaf disease instances, boosting an accuracy rate of 99.5\%, demonstrating its ability to pinpoint and categorize apple leaf diseases with exceptional precision. Additionally, the model showcases a strong recall rate of 97.43\%, confirming its effectiveness in accurately identifying instances of the targeted diseases. The outstanding accuracy and recall rates highlight the potential of our improved YOLOv8 model as a crucial asset in monitoring and controlling fungal infections impacting apple crops using artificial intelligence.
+
+
+%\textbf{Keywords:} 
+%Geolocate, geocordinates, deep learning, Attention Model, Users' current location, location extraction from text, unstructured texts, social media texts
+\addcontentsline{toc}{chapter}{Abstract}
+
+\newpage
+\begin{flushleft}
+	\renewcommand{\contentsname}{Table of Contents}
+	\tableofcontents
+\end{flushleft}
+\clearpage
+
+
+\newpage
+\begin{flushleft}
+	\listoffigures
+\end{flushleft}	
+\clearpage 
+
+\newpage
+\begin{flushleft}
+	\listoftables
+\end{flushleft}	
+
+
+
+
+\newpage
+
+\vspace{-4.0\baselineskip}
+\begin{flushleft}
+		{\LARGE \textbf{List of Acronyms/Abbreviations}}
+\end{flushleft}
+\vspace{-0.5\baselineskip}
+\noindent\rule{\linewidth}{2pt}
+
+\newlist{abbrv}{itemize}{1}
+\setlist[abbrv,1]{label=,labelwidth=1in,align=parleft,itemsep=0.5\baselineskip,leftmargin=1.2in}
+\begin{flushleft}
+\end{flushleft}
+
+\begin{abbrv}
+   
+    \item[ML] \hspace{.2\linewidth} Machine Learning
+    \item[DL] \hspace{.2\linewidth} Deep Learning
+    \item[RNN] \hspace{.2\linewidth} Recurrent Neural Networks\hspace{.3\linewidth}	
+   \item[CNN] \hspace{.2\linewidth}  Convolutional Neural Network
+    \item[GAN] \hspace{.2\linewidth}  Generative Adversarial Networks 
+   
+  
+    \item[NLP] \hspace{.2\linewidth} Natural Language Processing
+    \item[ReLU] \hspace{.2\linewidth} Rectified Linear Unit
+    \item[LSTM] \hspace{.2\linewidth} Long Short-Term Memory Networks 
+    \item[BPTT] \hspace{.2\linewidth} Backpropagation Through Time 
+    \item[YOLO] \hspace{.2\linewidth} You Only Look Once
+    \item[YOLO-T] \hspace{.2\linewidth} YOLOv7-Tiny
+    \item[YOLOv8] \hspace{.2\linewidth} YOLO Version 8
+  \item[SPP] \hspace{.2\linewidth} Spatial Pyramid Pooling 
+    \item[SPPF] \hspace{.2\linewidth} Spatial Pyramid Pooling Fast
+     \item[FPN] \hspace{.2\linewidth} Feature Pyramid Network
+       \item[PAN] \hspace{.2\linewidth} Path Aggregation Network
+\end{abbrv}
+
+\addcontentsline{toc}{chapter}{List of Acronyms/Abbreviations}
+\clearpage
+
+\pagenumbering{arabic}
+\input{Chapters/chapter1.tex}
+\clearpage
+
+
+\newpage
+% \pagenumbering{arabic}
+\input{Chapters/chapter2.tex}
+\clearpage
+
+
+
+\newpage
+% \pagenumbering{arabic}
+\input{Chapters/chapter3.tex}
+\clearpage
+
+
+\newpage
+% \pagenumbering{arabic}
+\input{Chapters/chapter4.tex}
+\clearpage
+
+\newpage
+% % \pagenumbering{arabic}
+\input{Chapters/chapter5.tex}
+\clearpage
+
+
+
+
+\newpage
+% \bibliography{References}
+\renewcommand\bibname{References}
+\nocite{*}
+\bibliography{References}
+\bibliographystyle{ieee}
+\clearpage
+
+\newpage
+\chapter*{Paper Publication}
+ \section*{Paper(s) Accepted}
+
+
+\begin{enumerate}
+    \item  Tamana, Sangeeta Sharma "Apple Leaf Disease Prediction using modified YOLOv8 Algorithm" accepted in 2024 IEEE International Conference on Integrated Circuits, Communication, and Computing Systems(ICIC3S), IIIT Una, Himachal Pradesh, India
+
+\end{enumerate}
+
+
+
+
+\begin{flushleft}
+	\addcontentsline{toc}{chapter}{Paper Publications}
+\end{flushleft}	
+\includepdf[pages=-]{SIMILARITY.jpeg}
+\includepdf[pages=1-1]{Plag Report.pdf}
+\includepdf[pages=70-81]{Plag Report.pdf}
+
+
+
+
+\end{document}

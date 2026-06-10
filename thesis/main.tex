@@ -1,0 +1,310 @@
+\documentclass[a4paper,12pt,twoside]{report}
+
+\usepackage[a4paper]{geometry}
+\geometry{verbose, tmargin=25mm, bmargin=25mm, lmargin=38mm, rmargin=25mm}
+\linespread{1.5}
+\usepackage{makecell}
+\usepackage{tabularx}
+\usepackage{authblk, lineno, hyperref, color, lscape, url, sectsty}
+\usepackage[autostyle]{csquotes}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[labelfont=bf]{caption}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{emptypage}
+\usepackage{amsmath, amsfonts, mathtools, notoccite}
+\usepackage{pdfpages}
+\usepackage{array, float, multirow, graphicx, setspace, cleveref, cite, titlesec, tocloft, tocbibind}
+\usepackage{chngcntr, rotating, pdflscape, enumitem, subcaption}
+\usepackage{fullpage}
+\usepackage{times}
+\usepackage{fancyhdr, amssymb, booktabs, wrapfig, tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{0,0,255}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=linkblue,
+    filecolor=linkblue,
+    urlcolor=linkblue,
+    citecolor=linkblue,
+}
+\numberwithin{equation}{section}
+
+\DeclareCaptionSubType{figure}
+\renewcommand\thesubfigure{(\alph{subfigure})}
+\captionsetup[subfigure]{labelformat=simple}
+
+\titleformat{\chapter}[display]
+{\normalfont\huge\bfseries\color{black}}{\textit{\chaptertitlename\ \thechapter}}{8pt}{\huge}
+\titlespacing*{\chapter}{0pt}{5cm}{8pt}
+
+\graphicspath{{./Figures/}}
+
+\renewcommand\cftaftertoctitle{\par\noindent\rule{\textwidth}{2pt}\par\vskip -3.5em}
+\renewcommand\cftafterloftitle{\par\noindent\rule{\textwidth}{2pt}\par\vskip -3.0em}
+\renewcommand\cftafterlottitle{\par\noindent\rule{\textwidth}{2pt}\par\vskip -3.0em}
+\setlist[itemize]{noitemsep}
+
+\usepackage{ragged2e}
+\setlength{\TPHorizModule}{1mm}
+\setlength{\TPVertModule}{1mm}
+\setlength{\arrayrulewidth}{0.3mm}
+\setlength{\tabcolsep}{10pt}
+\renewcommand{\arraystretch}{1.2}
+\newcommand\tab[1][1cm]{\hspace*{#1}}
+\restylefloat{table}
+
+\begin{document}
+
+% ======================= COVER PAGE (Page 1) =======================
+\newgeometry{tmargin=25mm, bmargin=25mm, lmargin=25mm, rmargin=25mm}
+\begin{titlepage}
+\begin{center}
+\vspace*{1cm}
+{\Large\bfseries An Adaptive Deep Reinforcement Learning Framework for\\[0.3cm]
+Cooperative Packet Forwarding in Selfish\\[0.3cm]
+Internet-of-Vehicles Networks}\\[1cm]
+{\large\bfseries M.Tech Dissertation}\\[0.5cm]
+{\normalsize\itshape by}\\[0.5cm]
+{\large\bfseries Nishant Kaliyar}\\[0.3cm]
+{\large\bfseries Roll No. 24MCS001}
+\vfill
+\includegraphics[width=0.30\textwidth]{logo.jpg}
+\vfill
+{\large\bfseries DEPARTMENT OF COMPUTER SCIENCE \& ENGINEERING\\[0.3cm]
+NATIONAL INSTITUTE OF TECHNOLOGY HAMIRPUR\\[0.3cm]
+HIMACHAL PRADESH -- 177005, INDIA\\[0.3cm]
+(MAY, 2026)}
+\end{center}
+\end{titlepage}
+\restoregeometry
+
+% ======================= TITLE PAGE (Page 2) =======================
+\begin{titlepage}
+\begin{center}
+\Large \textbf{An Adaptive Deep Reinforcement Learning Framework for Cooperative Packet Forwarding in Selfish Internet-of-Vehicles Networks}\\[0.1in]
+\large \textit{A dissertation submitted in partial fulfillment of the requirements
+\\for the degree of\\[0.05in]}
+\vspace{0.2in}
+\Large{\textbf{Master of Technology}\\[0.1in]}
+\large{\textit{Submitted by}\\[0.05in]}
+
+\begin{center}
+    \textbf{Nishant Kaliyar}\\
+    \textbf{24MCS001}\\
+    M.Tech, Computer Science and Engineering \\
+\end{center}
+
+\vspace{.1in}
+\textit{Under the guidance of}\\[0.05in]
+\textbf{Dr. Naveen Chauhan}\\[0.15in]
+\vspace{.2in}
+
+\includegraphics[width=0.3\textwidth]{logo.jpg}\\[0.2in]
+\normalsize
+\textbf{\large{DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING \\[0.1in] NATIONAL INSTITUTE OF TECHNOLOGY HAMIRPUR\\[0.05in]HAMIRPUR, HIMACHAL PRADESH -- 177005 (INDIA)}}\\[0.05in]
+\vspace{.05in}
+\end{center}
+\end{titlepage}
+
+% ======================= COPYRIGHT PAGE (Page 3) =======================
+\newpage
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+\textbf{Copyright \textcopyright\ NIT HAMIRPUR (HP), INDIA, 2026}
+\end{center}
+\vspace*{\fill}
+\newpage
+
+% ======================= DECLARATION =======================
+\begin{minipage}{0.15\textwidth}
+\begin{figure}[H]
+\includegraphics[scale = 0.34]{logo.jpg}
+\end{figure}
+\end{minipage}
+\begin{minipage}{0.8\textwidth}
+\begin{center}
+\textbf{\\[0.1in]Department of Computer Science and Engineering\\{}National Institute of Technology Hamirpur\\{}Hamirpur, Himachal Pradesh -- 177005 (India)}
+\end{center}
+\end{minipage}
+\newline
+\line(1,0){470}
+\begin{center}
+\LARGE\textbf{Candidate's Declaration}
+\end{center}
+\pagenumbering{Roman}
+I hereby certify that the work which is being presented in the dissertation entitled \textbf{``An Adaptive Deep Reinforcement Learning Framework for Cooperative Packet Forwarding in Selfish Internet-of-Vehicles Networks''} in partial fulfillment of the requirements for the award of the Degree of \textbf{Master of Technology} and submitted in the Department of Computer Science and Engineering of National Institute of Technology Hamirpur, is an authentic record of my own work carried out during a period from July 2025 to June 2026 under the supervision of Dr. Naveen Chauhan, Associate Professor, Department of Computer Science and Engineering, National Institute of Technology Hamirpur.
+
+The matter presented in this dissertation has not been submitted by me for the award of any other degree of this or any other Institute/University.
+
+\begin{flushright}
+\textbf{Nishant Kaliyar\\
+(24MCS001)
+}\\
+\end{flushright}
+
+This is to certify that the above statement made by the candidate is correct to the best of my knowledge.
+
+\begin{flushright}
+\textbf{Dr. Naveen Chauhan}\\
+\textbf{Date: \rule{2.5cm}{0.4pt}} \hfill
+\textbf{Associate Professor}
+\end{flushright}
+
+The M.Tech Viva-Voce Examination of Nishant Kaliyar, M.Tech student, has been successfully held on \rule{3cm}{0.4pt}.
+\\
+
+\begin{minipage}{0.4\textwidth}
+\begin{flushleft}
+\textbf{.............................................}\\
+\textbf{External Examiner}
+\end{flushleft}
+\end{minipage}
+\hfill
+\begin{minipage}{0.4\textwidth}
+\begin{flushright}
+\textbf{.............................................}\\
+\textbf{Signature of Supervisor}
+\end{flushright}
+\end{minipage}
+
+\vspace{0.18in}
+\begin{minipage}{0.4\textwidth}
+\begin{flushleft}
+
+\end{flushleft}
+\end{minipage}
+\hfill
+\begin{minipage}{0.3\textwidth}
+\begin{flushleft}
+
+\end{flushleft}
+\end{minipage}
+\newpage
+
+% ======================= ACKNOWLEDGEMENT =======================
+\begin{flushleft}
+   \Large\textbf{ACKNOWLEDGEMENT} \\
+\end{flushleft}
+\noindent\rule{\linewidth}{2pt}
+I would like to begin by expressing my sincere gratitude to my supervisor, \textbf{Dr. Naveen Chauhan, Associate Professor} in the Department of Computer Science and Engineering at National Institute of Technology Hamirpur, for the unwavering support, patience, and technical guidance offered throughout the course of this dissertation. The numerous discussions, careful reviews, and constructive criticism provided at every stage of this work were instrumental in shaping both the direction of the research and the quality of its final presentation. Without this mentorship, the transition of a rough simulation idea into a coherent reinforcement-learning study would not have been possible.
+\par
+I am also grateful to the faculty and staff of the Department of Computer Science and Engineering for providing the academic environment and computational resources that made this experimental study feasible. I extend my thanks to my thesis committee members for their time, scrutiny, and valuable suggestions, which contributed significantly to the refinement of this work.
+\par
+Finally, I wish to thank my family and friends for their constant encouragement and moral support during the long hours of simulation, debugging, and writing. The completion of this thesis is a product of the collective contributions of all these individuals, and for their support I am profoundly grateful.
+
+\begin{flushright}
+\textbf{Nishant Kaliyar}  \\
+\end{flushright}
+\newpage
+
+% ======================= ABSTRACT =======================
+\begin{flushleft}
+   \Large\textbf{ABSTRACT} \\
+\end{flushleft}
+\noindent\rule{\linewidth}{2pt}
+The Internet of Vehicles (IoV) extends the classical Vehicular Ad-hoc Network (VANET) into a large-scale, cooperative communication fabric in which packets are relayed hop-by-hop between moving vehicles. The reliability of this rests on an implicit assumption of node cooperation; however, vehicles are resource-constrained and frequently behave \emph{selfishly}, silently discarding packets in order to conserve their own energy, buffer, and bandwidth. As the fraction of selfish nodes grows, conventional geographic and trust-based routing protocols suffer a steep collapse in packet delivery. This dissertation investigates whether a learning-based router can sustain delivery where static heuristics fail. A lightweight, application-layer routing simulator is constructed on top of Eclipse SUMO and the TraCI control interface, modelling a $5\times5$ urban grid populated by thousands of mobile vehicles. Within this environment, a Deep Q-Network (DQN) routing agent is proposed; it observes a compact three-dimensional state---distance to destination, number of willing neighbours, and average neighbour trust---and selects among three forwarding strategies (greedy, trust-based, and a random escape action) learned through distance-shaped rewards. The proposed agent is benchmarked against five reference protocols: a zero-trust greedy control, a reputation-and-penalty scheme (RP-IoV), a coalition game-theoretic incentive (RBI), a virtual-credit economy (FCIM), and a blockchain trust-management scheme (BTM), under selfish-node densities of 10\%, 30\%, 50\%, and 70\%. Experimental results show that the DQN agent achieves the highest packet delivery ratio at every density tested---62.75\% at 10\% selfish nodes and 45.52\% at 30\%---substantially outperforming the strongest baseline (RP-IoV) and nearly tripling the delivery ratio of the greedy control at moderate selfishness. The agent further maintains a stable end-to-end delay across all densities, evidence that it sustains genuine multi-hop paths rather than failing on the first hop. The study demonstrates that reward-shaped deep reinforcement learning, augmented with loop-avoidance and selfish-node filtering, offers a robust and adaptive alternative to static incentive mechanisms for routing in adversarial IoV networks.
+
+\vspace{0.15in}
+\noindent\textbf{Keywords:} Internet of Vehicles, VANET, Deep Q-Network, Reinforcement Learning, Selfish Nodes, Incentive Routing, Packet Delivery Ratio, SUMO, Trust Management.
+
+\addcontentsline{toc}{chapter}{Abstract}
+\newpage
+
+% ======================= TOC / LoF / LoT =======================
+\begin{flushleft}
+	\renewcommand{\contentsname}{Table of Contents}
+	\tableofcontents
+\end{flushleft}
+\clearpage
+
+\newpage
+\begin{flushleft}
+	\listoffigures
+\end{flushleft}
+\clearpage
+
+\newpage
+\begin{flushleft}
+	\listoftables
+\end{flushleft}
+\clearpage
+
+% ======================= ABBREVIATIONS =======================
+\newpage
+\vspace{-4.0\baselineskip}
+\begin{flushleft}
+		{\LARGE \textbf{List of Acronyms/Abbreviations}}
+\end{flushleft}
+\vspace{-0.5\baselineskip}
+\noindent\rule{\linewidth}{2pt}
+
+\newlist{abbrv}{itemize}{1}
+\setlist[abbrv,1]{label=,labelwidth=1in,align=parleft,itemsep=0.4\baselineskip,leftmargin=1.6in}
+
+\begin{abbrv}
+    \item[VANET] \hspace{.18\linewidth} Vehicular Ad-hoc Network
+    \item[IoV] \hspace{.18\linewidth} Internet of Vehicles
+    \item[V2V] \hspace{.18\linewidth} Vehicle-to-Vehicle
+    \item[V2I] \hspace{.18\linewidth} Vehicle-to-Infrastructure
+    \item[V2N] \hspace{.18\linewidth} Vehicle-to-Network
+    \item[RSU] \hspace{.18\linewidth} Roadside Unit
+    \item[DSRC] \hspace{.18\linewidth} Dedicated Short-Range Communication
+    \item[RL] \hspace{.18\linewidth} Reinforcement Learning
+    \item[DRL] \hspace{.18\linewidth} Deep Reinforcement Learning
+    \item[DQN] \hspace{.18\linewidth} Deep Q-Network
+    \item[MDP] \hspace{.18\linewidth} Markov Decision Process
+    \item[MLP] \hspace{.18\linewidth} Multi-Layer Perceptron
+    \item[ReLU] \hspace{.18\linewidth} Rectified Linear Unit
+    \item[PDR] \hspace{.18\linewidth} Packet Delivery Ratio
+    \item[TTL] \hspace{.18\linewidth} Time-To-Live
+    \item[DTN] \hspace{.18\linewidth} Delay-Tolerant Networking
+    \item[SUMO] \hspace{.18\linewidth} Simulation of Urban MObility
+    \item[TraCI] \hspace{.18\linewidth} Traffic Control Interface
+    \item[RP-IoV] \hspace{.18\linewidth} Reward-and-Penalty IoV scheme
+    \item[RBI] \hspace{.18\linewidth} Reputation-Based Incentive
+    \item[FCIM] \hspace{.18\linewidth} Fairness-based Cooperation Incentive Mechanism
+    \item[BTM] \hspace{.18\linewidth} Blockchain Trust Management
+    \item[SSAR] \hspace{.18\linewidth} Social Selfishness-Aware Routing
+\end{abbrv}
+
+\addcontentsline{toc}{chapter}{List of Acronyms/Abbreviations}
+\clearpage
+
+% ======================= CHAPTERS =======================
+\pagenumbering{arabic}
+\input{Chapters/chapter1.tex}
+\clearpage
+
+\newpage
+\input{Chapters/chapter2.tex}
+\clearpage
+
+\newpage
+\input{Chapters/chapter3.tex}
+\clearpage
+
+\newpage
+\input{Chapters/chapter4.tex}
+\clearpage
+
+\newpage
+\input{Chapters/chapter5.tex}
+\clearpage
+
+% ======================= REFERENCES =======================
+\newpage
+\renewcommand\bibname{References}
+\bibliography{References}
+\bibliographystyle{ieee}
+\clearpage
+
+% ======================= SIMILARITY INDEX CERTIFICATE =======================
+\includepdf[pages=-, pagecommand={\thispagestyle{empty}}, fitpaper=true]{similarity_certificate.pdf}
+
+% ======================= APPENDED DOCUMENT =======================
+\includepdf[pages=-, pagecommand={\thispagestyle{empty}}, fitpaper=true]{extra_pages.pdf}
+
+\end{document}

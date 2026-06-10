@@ -1,0 +1,12 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Comparative summary of selfish-node mitigation paradigms in vehicular networks.}}{21}{table.2.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Simulation environment parameters.}}{40}{table.4.1}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Deep Q-Network training hyper-parameters.}}{41}{table.4.2}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Packet delivery ratio (\%) for each protocol at each selfish-node ratio. The best value in each column is in bold.}}{41}{table.4.3}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Average delivery delay (seconds) for each protocol at each selfish-node ratio.}}{44}{table.4.4}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces DQN per-run packet delivery ratio (\%) across the five persistent training runs, by selfish ratio.}}{46}{table.4.5}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Consolidated comparison of the six protocols across all metrics.}}{50}{table.4.6}%
+\addvspace {10\p@ }
